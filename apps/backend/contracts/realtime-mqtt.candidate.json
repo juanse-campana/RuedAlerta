@@ -1,0 +1,1309 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ruedalerta.invalid/contracts/realtime-mqtt.candidate.json",
+  "title": "RuedAlerta realtime contracts — candidate",
+  "format": "ruedalerta-realtime-contract/v1",
+  "contractStatus": "PROPOSED/PENDING",
+  "notice": "Formato candidato documentado, NO AsyncAPI y NO congelado. Los tipos/campos son propuestas; los nombres documentados de eventos y las invariantes arquitectónicas no aprueban su wire format.",
+  "sourceOfTruth": [
+    "apps/backend/docs/inventario-endpoints-backend.md",
+    "apps/backend/docs/inventario-requisitos-backend.md",
+    "apps/backend/docs/plan-desarrollo-backend.md"
+  ],
+  "architecturalInvariants": [
+    {
+      "rule": "HTTP/REST es fuente de verdad para comandos, consultas y resincronización del estado canónico.",
+      "status": "DOCUMENTED"
+    },
+    {
+      "rule": "WebSocket autenticado publica avisos server→frontend; no reemplaza REST ni ofrece replay durable; avisos solo después de persistencia cuando representan cambios persistidos.",
+      "status": "DOCUMENTED"
+    },
+    {
+      "rule": "MQTT conecta nodo↔Mosquitto↔backend; el broker no escribe directamente en PostgreSQL.",
+      "status": "DOCUMENTED"
+    },
+    {
+      "rule": "PUBACK confirma recepción MQTT en su nivel, no commit PostgreSQL; el ACK de aplicación se emite solo después del commit y se puede repetir ante duplicado ya persistido.",
+      "status": "DOCUMENTED"
+    },
+    {
+      "rule": "El intento SMS celular pertenece al nodo; la demo semestral simula comportamiento SMS sobre Wi-Fi y no prueba SMS celular ni entrega.",
+      "status": "DOCUMENTED"
+    }
+  ],
+  "webSocket": {
+    "path": "/ws",
+    "pathStatus": "PROPOSED/PENDING",
+    "direction": "server_to_client_only",
+    "directionStatus": "DOCUMENTED",
+    "authentication": {
+      "status": "PROPOSED/PENDING",
+      "pendingChoices": [
+        "cookie same-site vs ticket efímero entregado por REST",
+        "revalidación/revocación",
+        "origen permitido y CSRF/handshake"
+      ],
+      "recommendation": "No transportar credenciales en URL; usar cookie segura del mismo sitio si la sesión aprobada lo permite; de lo contrario, ticket de un solo uso y corta duración emitido por REST.",
+      "tradeoff": "Cookie evita ruta adicional pero requiere compatibilidad de origen/sesión; ticket reduce exposición en URL pero añade estado y una operación REST."
+    },
+    "authorization": {
+      "status": "DOCUMENTED_INVARIANT; WIRE_ENFORCEMENT_PENDING",
+      "rule": "El servidor deriva identidad y filtra por propietario; nunca confiar en IDs libres del cliente."
+    },
+    "delivery": {
+      "status": "DOCUMENTED",
+      "rule": "Aviso transitorio; tras reconexión el frontend recupera estado por REST; sin replay durable."
+    },
+    "limitsAndHeartbeat": {
+      "status": "PROPOSED/PENDING",
+      "choices": [
+        "heartbeat/timeout",
+        "límite de conexiones y tamaño de mensaje",
+        "rate limits",
+        "origen permitido"
+      ]
+    },
+    "events": [
+      {
+        "eventType": "event.registered",
+        "schema": {
+          "$ref": "#/$defs/WsEventRegistered"
+        },
+        "status": "PROPOSED/PENDING",
+        "rule": "Emitir solo después de commit."
+      },
+      {
+        "eventType": "node.connectivity.changed",
+        "schema": {
+          "$ref": "#/$defs/WsNodeConnectivityChanged"
+        },
+        "status": "PROPOSED/PENDING"
+      },
+      {
+        "eventType": "contacts.synchronization.changed",
+        "schema": {
+          "$ref": "#/$defs/WsContactsSynchronizationChanged"
+        },
+        "status": "PROPOSED/PENDING"
+      },
+      {
+        "eventType": "location.request.updated",
+        "schema": {
+          "$ref": "#/$defs/WsLocationRequestUpdated"
+        },
+        "status": "PROPOSED/PENDING"
+      },
+      {
+        "eventType": "notification.attempt.updated",
+        "schema": {
+          "$ref": "#/$defs/WsNotificationAttemptUpdated"
+        },
+        "status": "PROPOSED/PENDING",
+        "rule": "Resultado conocido; no significa entrega."
+      },
+      {
+        "eventType": "account.deletion.updated",
+        "schema": {
+          "$ref": "#/$defs/WsAccountDeletionUpdated"
+        },
+        "status": "PROPOSED/PENDING"
+      }
+    ],
+    "unionSchema": {
+      "$ref": "#/$defs/WebSocketEvent"
+    }
+  },
+  "mqtt": {
+    "broker": "Mosquitto",
+    "browserConnectsDirectly": false,
+    "protocolVersion": {
+      "status": "PROPOSED/PENDING",
+      "options": [
+        "MQTT 3.1.1",
+        "MQTT 5"
+      ],
+      "recommendation": "Usar MQTT 3.1.1 como baseline conservador solo si la biblioteca del firmware no soporta MQTT 5; confirmar versión en una prueba de compatibilidad del nodo.",
+      "tradeoff": "3.1.1 reduce riesgo de compatibilidad embebida; 5 mejora propiedades/expiración pero exige soporte del broker y firmware."
+    },
+    "topicTemplate": {
+      "value": null,
+      "status": "PROPOSED/PENDING",
+      "recommendation": "ruedalerta/v1/nodes/{deviceId}/{direction}/{messageType} (sin slash inicial; separar up/down y permisos).",
+      "tradeoff": "Jerarquía legible y ACL por nodo; el nombre físico vs asociación y el namespace requieren aprobación."
+    },
+    "qos": {
+      "candidate": 1,
+      "status": "PROPOSED/PENDING",
+      "recommendation": "QoS 1 para mensajes críticos con deduplicación/idempotencia por IDs estables.",
+      "tradeoff": "Entrega al menos una vez admite duplicados; QoS 2 añade intercambio/costo sin sustituir ACK de aplicación."
+    },
+    "sessionAndRetain": {
+      "status": "PROPOSED/PENDING",
+      "choices": [
+        "sesión limpia vs persistente/expiry",
+        "estado LWT",
+        "retención de estado",
+        "expiración de mensajes",
+        "replay de contactos deseados al reconectar"
+      ],
+      "recommendation": "No retener comandos ni PII. Preferir estado deseado persistido en backend y resincronización explícita al reconectar; acordar política de sesiones antes de firmware.",
+      "tradeoff": "Evita comandos obsoletos retenidos pero exige mecanismo de re-sincronización."
+    },
+    "security": {
+      "status": "PROPOSED/PENDING",
+      "requirements": [
+        "credenciales únicas y revocables por nodo",
+        "ACL mínima por tópicos exactos",
+        "TLS con validación de certificado si se expone a red pública",
+        "no exponer secretos/PII en logs"
+      ],
+      "choices": [
+        "aprovisionamiento/rotación",
+        "ACL topic map",
+        "TLS/certificados y exposición del broker"
+      ]
+    },
+    "applicationAck": {
+      "status": "DOCUMENTED_INVARIANT; PAYLOAD PENDING",
+      "brokerPubAck": "PUBACK solo confirma recepción/aceptación en MQTT; no prueba persistencia PostgreSQL.",
+      "commitOrdering": "Persistir y confirmar commit PostgreSQL antes de publicar ACK de aplicación.",
+      "databaseUnavailable": "No emitir ACK que implique persistencia si PostgreSQL no confirmó commit.",
+      "duplicate": "Si el mismo evento ya está persistido, re-ACK sin duplicar evento ni efectos.",
+      "candidateAckSchema": {
+        "$ref": "#/$defs/EventApplicationAckMessage"
+      }
+    },
+    "messages": [
+      {
+        "name": "event.publish",
+        "direction": "node → Mosquitto → backend",
+        "topicTemplate": null,
+        "topicStatus": "PROPOSED/PENDING",
+        "qosCandidate": "1",
+        "qosStatus": "PROPOSED/PENDING",
+        "schema": {
+          "$ref": "#/$defs/NodeEventMessage"
+        },
+        "status": "PROPOSED/PENDING",
+        "note": "Deduplicar por identidad de nodo acordada + UUID estable del evento."
+      },
+      {
+        "name": "event.application-ack",
+        "direction": "backend → Mosquitto → node",
+        "topicTemplate": null,
+        "topicStatus": "PROPOSED/PENDING",
+        "qosCandidate": "1",
+        "qosStatus": "PROPOSED/PENDING",
+        "schema": {
+          "$ref": "#/$defs/EventApplicationAckMessage"
+        },
+        "status": "PROPOSED/PENDING",
+        "note": "Solo tras commit PostgreSQL; si ya persistido, re-ACK sin duplicar efectos."
+      },
+      {
+        "name": "location.request",
+        "direction": "backend → Mosquitto → node",
+        "topicTemplate": null,
+        "topicStatus": "PROPOSED/PENDING",
+        "qosCandidate": "1",
+        "qosStatus": "PROPOSED/PENDING",
+        "schema": {
+          "$ref": "#/$defs/LocationRequestMessage"
+        },
+        "status": "PROPOSED/PENDING",
+        "note": "Comando correlacionado desde REST; timeout/offline/tardío pendientes."
+      },
+      {
+        "name": "location.response",
+        "direction": "node → Mosquitto → backend",
+        "topicTemplate": null,
+        "topicStatus": "PROPOSED/PENDING",
+        "qosCandidate": "1",
+        "qosStatus": "PROPOSED/PENDING",
+        "schema": {
+          "$ref": "#/$defs/LocationResponseMessage"
+        },
+        "status": "PROPOSED/PENDING",
+        "note": "No presentar posición antigua como actual."
+      },
+      {
+        "name": "contacts.desired",
+        "direction": "backend → Mosquitto → node",
+        "topicTemplate": null,
+        "topicStatus": "PROPOSED/PENDING",
+        "qosCandidate": "1",
+        "qosStatus": "PROPOSED/PENDING",
+        "schema": {
+          "$ref": "#/$defs/ContactsDesiredMessage"
+        },
+        "status": "PROPOSED/PENDING",
+        "note": "Lista/revisión deseada; nodo offline conserva configuración previa."
+      },
+      {
+        "name": "contacts.applied",
+        "direction": "node → Mosquitto → backend",
+        "topicTemplate": null,
+        "topicStatus": "PROPOSED/PENDING",
+        "qosCandidate": "1",
+        "qosStatus": "PROPOSED/PENDING",
+        "schema": {
+          "$ref": "#/$defs/ContactsAppliedMessage"
+        },
+        "status": "PROPOSED/PENDING",
+        "note": "No marcar aplicada hasta confirmación de la revisión exacta."
+      },
+      {
+        "name": "node.connectivity",
+        "direction": "node/LWT → Mosquitto → backend",
+        "topicTemplate": null,
+        "topicStatus": "PROPOSED/PENDING",
+        "qosCandidate": "1",
+        "qosStatus": "PROPOSED/PENDING",
+        "schema": {
+          "$ref": "#/$defs/ConnectivityMessage"
+        },
+        "status": "PROPOSED/PENDING",
+        "note": "Última comunicación conocida; no equivale a persistencia de eventos."
+      },
+      {
+        "name": "notification.sms-attempt",
+        "direction": "node → Mosquitto → backend",
+        "topicTemplate": null,
+        "topicStatus": "PROPOSED/PENDING",
+        "qosCandidate": "1",
+        "qosStatus": "PROPOSED/PENDING",
+        "schema": {
+          "$ref": "#/$defs/SmsAttemptResultMessage"
+        },
+        "status": "PROPOSED/PENDING",
+        "note": "Node owns SMS attempt; Wi-Fi demo is simulation only."
+      }
+    ]
+  },
+  "$defs": {
+    "WebSocketEnvelope": {
+      "title": "WebSocketEnvelope",
+      "type": "object",
+      "description": "PROPOSED/PENDING — envelope server→cliente; autenticación, correlación y timestamps pendientes.",
+      "x-contract-status": "PROPOSED/PENDING",
+      "properties": {
+        "schemaVersion": {
+          "type": "integer",
+          "description": "PROPOSED/PENDING — versión candidata; valor y compatibilidad pendientes.",
+          "x-contract-status": "PROPOSED/PENDING",
+          "minimum": 1
+        },
+        "eventId": {
+          "type": "string",
+          "description": "PROPOSED/PENDING — ID del aviso, distinto de la identidad de negocio si se aprueba.",
+          "x-contract-status": "PROPOSED/PENDING",
+          "format": "uuid"
+        },
+        "eventType": {
+          "type": "string",
+          "description": "PROPOSED/PENDING — uno de los tipos del registro de avisos.",
+          "x-contract-status": "PROPOSED/PENDING"
+        },
+        "emittedAt": {
+          "type": "string",
+          "description": "PROPOSED/PENDING — hora de emisión server-side.",
+          "x-contract-status": "PROPOSED/PENDING",
+          "format": "date-time"
+        },
+        "correlationId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "PROPOSED/PENDING — correlación REST/MQTT si existe; formato pendiente.",
+          "x-contract-status": "PROPOSED/PENDING"
+        },
+        "data": {
+          "type": "object",
+          "description": "PROPOSED/PENDING — referencia mínima al recurso; REST mantiene el dato canónico.",
+          "x-contract-status": "PROPOSED/PENDING"
+        }
+      },
+      "additionalProperties": true,
+      "required": [
+        "schemaVersion",
+        "eventId",
+        "eventType",
+        "emittedAt",
+        "data"
+      ],
+      "x-required-fields-status": "PROPOSED/PENDING"
+    },
+    "WsEventRegisteredData": {
+      "title": "WsEventRegisteredData",
+      "type": "object",
+      "description": "PROPOSED/PENDING — aviso solo tras commit; REST permite recuperar el detalle canónico.",
+      "x-contract-status": "PROPOSED/PENDING",
+      "properties": {
+        "eventId": {
+          "type": "string",
+          "description": "PROPOSED/PENDING — referencia del evento persistido.",
+          "x-contract-status": "PROPOSED/PENDING",
+          "format": "uuid"
+        },
+        "nodeId": {
+          "type": "string",
+          "description": "PROPOSED/PENDING — referencia de nodo; semántica de asociación pendiente.",
+          "x-contract-status": "PROPOSED/PENDING"
+        },
+        "eventType": {
+          "type": "string",
+          "description": "PROPOSED/PENDING — tipo documentado; codificación wire pendiente.",
+          "x-contract-status": "PROPOSED/PENDING"
+        }
+      },
+      "additionalProperties": true,
+      "required": [
+        "eventId",
+        "nodeId",
+        "eventType"
+      ],
+      "x-required-fields-status": "PROPOSED/PENDING"
+    },
+    "WsNodeConnectivityData": {
+      "title": "WsNodeConnectivityData",
+      "type": "object",
+      "description": "PROPOSED/PENDING — estado conocido; no prueba persistencia de evento ni entrega de aviso.",
+      "x-contract-status": "PROPOSED/PENDING",
+      "properties": {
+        "nodeId": {
+          "type": "string",
+          "description": "PROPOSED/PENDING — nodo del usuario autenticado.",
+          "x-contract-status": "PROPOSED/PENDING"
+        },
+        "status": {
+          "type": "string",
+          "description": "PROPOSED/PENDING — estado observado; vocabulario pendiente.",
+          "x-contract-status": "PROPOSED/PENDING"
+        },
+        "lastSeenAt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "PROPOSED/PENDING — última comunicación conocida.",
+          "x-contract-status": "PROPOSED/PENDING",
+          "format": "date-time"
+        }
+      },
+      "additionalProperties": true,
+      "required": [
+        "nodeId",
+        "status"
+      ],
+      "x-required-fields-status": "PROPOSED/PENDING"
+    },
+    "WsContactSyncData": {
+      "title": "WsContactSyncData",
+      "type": "object",
+      "description": "PROPOSED/PENDING — cambio de sincronización; applied solo ante confirmación correspondiente.",
+      "x-contract-status": "PROPOSED/PENDING",
+      "properties": {
+        "nodeId": {
+          "type": "string",
+          "description": "PROPOSED/PENDING — nodo propio.",
+          "x-contract-status": "PROPOSED/PENDING"
+        },
+        "status": {
+          "type": "string",
+          "description": "PROPOSED/PENDING — deseado/pendiente/aplicado/fallido u otro vocabulario por acordar.",
+          "x-contract-status": "PROPOSED/PENDING"
+        },
+        "revision": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "PROPOSED/PENDING — revisión deseada/aplicada; formato pendiente.",
+          "x-contract-status": "PROPOSED/PENDING"
+        }
+      },
+      "additionalProperties": true,
+      "required": [
+        "nodeId",
+        "status"
+      ],
+      "x-required-fields-status": "PROPOSED/PENDING"
+    },
+    "WsLocationUpdatedData": {
+      "title": "WsLocationUpdatedData",
+      "type": "object",
+      "description": "PROPOSED/PENDING — aviso de estado; ubicación detallada se recupera por REST y debe indicar hora medida.",
+      "x-contract-status": "PROPOSED/PENDING",
+      "properties": {
+        "requestId": {
+          "type": "string",
+          "description": "PROPOSED/PENDING — solicitud correlacionada.",
+          "x-contract-status": "PROPOSED/PENDING"
+        },
+        "nodeId": {
+          "type": "string",
+          "description": "PROPOSED/PENDING — nodo propio.",
+          "x-contract-status": "PROPOSED/PENDING"
+        },
+        "status": {
+          "type": "string",
+          "description": "PROPOSED/PENDING — estado; timeout/offline/tardía pendientes.",
+          "x-contract-status": "PROPOSED/PENDING"
+        },
+        "observedAt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "PROPOSED/PENDING — hora observada si la respuesta tiene ubicación.",
+          "x-contract-status": "PROPOSED/PENDING",
+          "format": "date-time"
+        }
+      },
+      "additionalProperties": true,
+      "required": [
+        "requestId",
+        "nodeId",
+        "status"
+      ],
+      "x-required-fields-status": "PROPOSED/PENDING"
+    },
+    "WsNotificationAttemptData": {
+      "title": "WsNotificationAttemptData",
+      "type": "object",
+      "description": "PROPOSED/PENDING — resultado conocido; no representa entrega al destinatario.",
+      "x-contract-status": "PROPOSED/PENDING",
+      "properties": {
+        "eventId": {
+          "type": "string",
+          "description": "PROPOSED/PENDING — evento asociado.",
+          "x-contract-status": "PROPOSED/PENDING"
+        },
+        "attemptId": {
+          "type": "string",
+          "description": "PROPOSED/PENDING — intento asociado.",
+          "x-contract-status": "PROPOSED/PENDING"
+        },
+        "channel": {
+          "type": "string",
+          "description": "PROPOSED/PENDING — canal; vocabulario pendiente.",
+          "x-contract-status": "PROPOSED/PENDING"
+        },
+        "status": {
+          "type": "string",
+          "description": "PROPOSED/PENDING — resultado conocido; nunca afirmar entrega sin evidencia.",
+          "x-contract-status": "PROPOSED/PENDING"
+        }
+      },
+      "additionalProperties": true,
+      "required": [
+        "eventId",
+        "attemptId",
+        "channel",
+        "status"
+      ],
+      "x-required-fields-status": "PROPOSED/PENDING"
+    },
+    "WsAccountDeletionData": {
+      "title": "WsAccountDeletionData",
+      "type": "object",
+      "description": "PROPOSED/PENDING — transición persistente; endpoint de consulta seguro después de bloquear sesión pendiente.",
+      "x-contract-status": "PROPOSED/PENDING",
+      "properties": {
+        "status": {
+          "type": "string",
+          "description": "PROPOSED/PENDING — estado de eliminación; transiciones pendientes.",
+          "x-contract-status": "PROPOSED/PENDING"
+        },
+        "changedAt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "PROPOSED/PENDING — momento conocido del cambio.",
+          "x-contract-status": "PROPOSED/PENDING",
+          "format": "date-time"
+        }
+      },
+      "additionalProperties": true,
+      "required": [
+        "status"
+      ],
+      "x-required-fields-status": "PROPOSED/PENDING"
+    },
+    "WebSocketEvent": {
+      "title": "WebSocketEvent",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/WsEventRegistered"
+        },
+        {
+          "$ref": "#/$defs/WsNodeConnectivityChanged"
+        },
+        {
+          "$ref": "#/$defs/WsContactsSynchronizationChanged"
+        },
+        {
+          "$ref": "#/$defs/WsLocationRequestUpdated"
+        },
+        {
+          "$ref": "#/$defs/WsNotificationAttemptUpdated"
+        },
+        {
+          "$ref": "#/$defs/WsAccountDeletionUpdated"
+        }
+      ],
+      "description": "PROPOSED/PENDING — unión discriminada candidata; todos sus campos y variantes requieren confirmación.",
+      "x-contract-status": "PROPOSED/PENDING"
+    },
+    "WsEventRegistered": {
+      "title": "WsEventRegistered",
+      "allOf": [
+        {
+          "$ref": "#/$defs/WebSocketEnvelope"
+        },
+        {
+          "type": "object",
+          "description": "PROPOSED/PENDING — evento nuevo ya persistido.",
+          "x-contract-status": "PROPOSED/PENDING",
+          "properties": {
+            "eventType": {
+              "type": "string",
+              "const": "event.registered",
+              "description": "PROPOSED/PENDING — nombre documentado, envelope pendiente.",
+              "x-contract-status": "PROPOSED/PENDING"
+            },
+            "data": {
+              "$ref": "#/$defs/WsEventRegisteredData"
+            }
+          },
+          "required": [
+            "eventType",
+            "data"
+          ],
+          "x-required-fields-status": "PROPOSED/PENDING"
+        }
+      ]
+    },
+    "WsNodeConnectivityChanged": {
+      "title": "WsNodeConnectivityChanged",
+      "allOf": [
+        {
+          "$ref": "#/$defs/WebSocketEnvelope"
+        },
+        {
+          "type": "object",
+          "description": "PROPOSED/PENDING — conectividad observada.",
+          "x-contract-status": "PROPOSED/PENDING",
+          "properties": {
+            "eventType": {
+              "type": "string",
+              "const": "node.connectivity.changed",
+              "description": "PROPOSED/PENDING — nombre documentado, envelope pendiente.",
+              "x-contract-status": "PROPOSED/PENDING"
+            },
+            "data": {
+              "$ref": "#/$defs/WsNodeConnectivityData"
+            }
+          },
+          "required": [
+            "eventType",
+            "data"
+          ],
+          "x-required-fields-status": "PROPOSED/PENDING"
+        }
+      ]
+    },
+    "WsContactsSynchronizationChanged": {
+      "title": "WsContactsSynchronizationChanged",
+      "allOf": [
+        {
+          "$ref": "#/$defs/WebSocketEnvelope"
+        },
+        {
+          "type": "object",
+          "description": "PROPOSED/PENDING — confirmación o pendiente de sincronización.",
+          "x-contract-status": "PROPOSED/PENDING",
+          "properties": {
+            "eventType": {
+              "type": "string",
+              "const": "contacts.synchronization.changed",
+              "description": "PROPOSED/PENDING — nombre documentado, envelope pendiente.",
+              "x-contract-status": "PROPOSED/PENDING"
+            },
+            "data": {
+              "$ref": "#/$defs/WsContactSyncData"
+            }
+          },
+          "required": [
+            "eventType",
+            "data"
+          ],
+          "x-required-fields-status": "PROPOSED/PENDING"
+        }
+      ]
+    },
+    "WsLocationRequestUpdated": {
+      "title": "WsLocationRequestUpdated",
+      "allOf": [
+        {
+          "$ref": "#/$defs/WebSocketEnvelope"
+        },
+        {
+          "type": "object",
+          "description": "PROPOSED/PENDING — respuesta/indisponibilidad conocida.",
+          "x-contract-status": "PROPOSED/PENDING",
+          "properties": {
+            "eventType": {
+              "type": "string",
+              "const": "location.request.updated",
+              "description": "PROPOSED/PENDING — nombre documentado, envelope pendiente.",
+              "x-contract-status": "PROPOSED/PENDING"
+            },
+            "data": {
+              "$ref": "#/$defs/WsLocationUpdatedData"
+            }
+          },
+          "required": [
+            "eventType",
+            "data"
+          ],
+          "x-required-fields-status": "PROPOSED/PENDING"
+        }
+      ]
+    },
+    "WsNotificationAttemptUpdated": {
+      "title": "WsNotificationAttemptUpdated",
+      "allOf": [
+        {
+          "$ref": "#/$defs/WebSocketEnvelope"
+        },
+        {
+          "type": "object",
+          "description": "PROPOSED/PENDING — resultado observado de correo o intento SMS reportado por nodo.",
+          "x-contract-status": "PROPOSED/PENDING",
+          "properties": {
+            "eventType": {
+              "type": "string",
+              "const": "notification.attempt.updated",
+              "description": "PROPOSED/PENDING — nombre documentado, envelope pendiente.",
+              "x-contract-status": "PROPOSED/PENDING"
+            },
+            "data": {
+              "$ref": "#/$defs/WsNotificationAttemptData"
+            }
+          },
+          "required": [
+            "eventType",
+            "data"
+          ],
+          "x-required-fields-status": "PROPOSED/PENDING"
+        }
+      ]
+    },
+    "WsAccountDeletionUpdated": {
+      "title": "WsAccountDeletionUpdated",
+      "allOf": [
+        {
+          "$ref": "#/$defs/WebSocketEnvelope"
+        },
+        {
+          "type": "object",
+          "description": "PROPOSED/PENDING — cambio de estado persistente de eliminación.",
+          "x-contract-status": "PROPOSED/PENDING",
+          "properties": {
+            "eventType": {
+              "type": "string",
+              "const": "account.deletion.updated",
+              "description": "PROPOSED/PENDING — nombre documentado, envelope pendiente.",
+              "x-contract-status": "PROPOSED/PENDING"
+            },
+            "data": {
+              "$ref": "#/$defs/WsAccountDeletionData"
+            }
+          },
+          "required": [
+            "eventType",
+            "data"
+          ],
+          "x-required-fields-status": "PROPOSED/PENDING"
+        }
+      ]
+    },
+    "MqttEnvelope": {
+      "title": "MqttEnvelope",
+      "type": "object",
+      "description": "PROPOSED/PENDING — envelope nodo↔backend; wire format, sesión y versionado MQTT pendientes.",
+      "x-contract-status": "PROPOSED/PENDING",
+      "properties": {
+        "schemaVersion": {
+          "type": "integer",
+          "description": "PROPOSED/PENDING — versión candidata; valor y migración pendientes.",
+          "x-contract-status": "PROPOSED/PENDING",
+          "minimum": 1
+        },
+        "messageId": {
+          "type": "string",
+          "description": "PROPOSED/PENDING — ID estable del mensaje para deduplicación/observabilidad; formato pendiente.",
+          "x-contract-status": "PROPOSED/PENDING",
+          "format": "uuid"
+        },
+        "deviceId": {
+          "type": "string",
+          "description": "PROPOSED/PENDING — identidad del nodo autenticada; mapeo al nodeId pendiente.",
+          "x-contract-status": "PROPOSED/PENDING"
+        },
+        "correlationId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "PROPOSED/PENDING — ID de petición/ACK; obligatorio para request-response si se aprueba.",
+          "x-contract-status": "PROPOSED/PENDING"
+        },
+        "sentAt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "PROPOSED/PENDING — hora informada por emisor, no necesariamente confiable.",
+          "x-contract-status": "PROPOSED/PENDING",
+          "format": "date-time"
+        },
+        "payload": {
+          "type": "object",
+          "description": "PROPOSED/PENDING — contenido por flujo.",
+          "x-contract-status": "PROPOSED/PENDING"
+        }
+      },
+      "additionalProperties": true,
+      "required": [
+        "schemaVersion",
+        "messageId",
+        "deviceId",
+        "payload"
+      ],
+      "x-required-fields-status": "PROPOSED/PENDING"
+    },
+    "NodeEventPayload": {
+      "title": "NodeEventPayload",
+      "type": "object",
+      "description": "PROPOSED/PENDING — evento clasificado por nodo; el backend no ejecuta detección de sensores.",
+      "x-contract-status": "PROPOSED/PENDING",
+      "properties": {
+        "eventId": {
+          "type": "string",
+          "description": "PROPOSED/PENDING — UUID estable de deduplicación; alcance exacto pendiente.",
+          "x-contract-status": "PROPOSED/PENDING",
+          "format": "uuid"
+        },
+        "eventType": {
+          "type": "string",
+          "enum": [
+            "UNAUTHORIZED_MOVEMENT",
+            "IMPACT",
+            "FALL"
+          ],
+          "description": "PROPOSED/PENDING — tipos documentados; codificación wire pendiente.",
+          "x-contract-status": "PROPOSED/PENDING"
+        },
+        "occurredAt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "PROPOSED/PENDING — solo si hora fiable disponible; no inventar.",
+          "x-contract-status": "PROPOSED/PENDING",
+          "format": "date-time"
+        },
+        "location": {
+          "$ref": "#/$defs/CoordinatePayload",
+          "description": "PROPOSED/PENDING",
+          "x-contract-status": "PROPOSED/PENDING"
+        }
+      },
+      "additionalProperties": true,
+      "required": [
+        "eventId",
+        "eventType"
+      ],
+      "x-required-fields-status": "PROPOSED/PENDING"
+    },
+    "CoordinatePayload": {
+      "title": "CoordinatePayload",
+      "type": "object",
+      "description": "PROPOSED/PENDING — WGS 84, rangos, precisión y nivel de error por confirmar.",
+      "x-contract-status": "PROPOSED/PENDING",
+      "properties": {
+        "latitude": {
+          "type": "number",
+          "description": "PROPOSED/PENDING — recomendado -90..90; sistema y precisión pendientes.",
+          "x-contract-status": "PROPOSED/PENDING",
+          "minimum": -90,
+          "maximum": 90
+        },
+        "longitude": {
+          "type": "number",
+          "description": "PROPOSED/PENDING — recomendado -180..180; sistema y precisión pendientes.",
+          "x-contract-status": "PROPOSED/PENDING",
+          "minimum": -180,
+          "maximum": 180
+        },
+        "observedAt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "PROPOSED/PENDING — momento de medición si existe.",
+          "x-contract-status": "PROPOSED/PENDING",
+          "format": "date-time"
+        }
+      },
+      "additionalProperties": true,
+      "required": [
+        "latitude",
+        "longitude"
+      ],
+      "x-required-fields-status": "PROPOSED/PENDING"
+    },
+    "EventApplicationAckPayload": {
+      "title": "EventApplicationAckPayload",
+      "type": "object",
+      "description": "PROPOSED/PENDING — ACK de aplicación backend→nodo, posterior al commit PostgreSQL; PUBACK no lo sustituye.",
+      "x-contract-status": "PROPOSED/PENDING",
+      "properties": {
+        "eventId": {
+          "type": "string",
+          "description": "PROPOSED/PENDING — ID estable del evento persistido o ya persistido.",
+          "x-contract-status": "PROPOSED/PENDING",
+          "format": "uuid"
+        },
+        "result": {
+          "type": "string",
+          "enum": [
+            "persisted",
+            "duplicate_persisted"
+          ],
+          "description": "PROPOSED/PENDING — vocabulario/códigos pendientes; ambos resultados solo después de confirmar commit previo o actual.",
+          "x-contract-status": "PROPOSED/PENDING"
+        },
+        "persistedAt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "PROPOSED/PENDING — momento de persistencia si se incluye.",
+          "x-contract-status": "PROPOSED/PENDING",
+          "format": "date-time"
+        }
+      },
+      "additionalProperties": true,
+      "required": [
+        "eventId",
+        "result"
+      ],
+      "x-required-fields-status": "PROPOSED/PENDING"
+    },
+    "LocationRequestPayload": {
+      "title": "LocationRequestPayload",
+      "type": "object",
+      "description": "PROPOSED/PENDING — comando backend→nodo correlacionado; solicitud primero registrada en backend.",
+      "x-contract-status": "PROPOSED/PENDING",
+      "properties": {
+        "requestId": {
+          "type": "string",
+          "description": "PROPOSED/PENDING — ID correlacionado con REST.",
+          "x-contract-status": "PROPOSED/PENDING",
+          "format": "uuid"
+        },
+        "requestedAt": {
+          "type": "string",
+          "description": "PROPOSED/PENDING — hora del backend.",
+          "x-contract-status": "PROPOSED/PENDING",
+          "format": "date-time"
+        }
+      },
+      "additionalProperties": true,
+      "required": [
+        "requestId"
+      ],
+      "x-required-fields-status": "PROPOSED/PENDING"
+    },
+    "LocationResponsePayload": {
+      "title": "LocationResponsePayload",
+      "type": "object",
+      "description": "PROPOSED/PENDING — respuesta node→backend; resultado, vigencia y tardanza pendientes.",
+      "x-contract-status": "PROPOSED/PENDING",
+      "properties": {
+        "requestId": {
+          "type": "string",
+          "description": "PROPOSED/PENDING — ID de solicitud correlacionada.",
+          "x-contract-status": "PROPOSED/PENDING",
+          "format": "uuid"
+        },
+        "outcome": {
+          "type": "string",
+          "description": "PROPOSED/PENDING — resultado; vocabulario pendiente.",
+          "x-contract-status": "PROPOSED/PENDING"
+        },
+        "measuredAt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "PROPOSED/PENDING — hora reportada por sensor si existe.",
+          "x-contract-status": "PROPOSED/PENDING",
+          "format": "date-time"
+        },
+        "location": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/CoordinatePayload"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "PROPOSED/PENDING — puede estar ausente/no disponible.",
+          "x-contract-status": "PROPOSED/PENDING"
+        }
+      },
+      "additionalProperties": true,
+      "required": [
+        "requestId",
+        "outcome"
+      ],
+      "x-required-fields-status": "PROPOSED/PENDING"
+    },
+    "ContactTarget": {
+      "title": "ContactTarget",
+      "type": "object",
+      "description": "PROPOSED/PENDING — información mínima que el nodo necesita para el intento SMS; campos/PII y cifrado pendientes.",
+      "x-contract-status": "PROPOSED/PENDING",
+      "properties": {
+        "contactRef": {
+          "type": "string",
+          "description": "PROPOSED/PENDING — referencia estable sin nombre expuesto.",
+          "x-contract-status": "PROPOSED/PENDING"
+        },
+        "destination": {
+          "type": "string",
+          "description": "PROPOSED/PENDING — destino telefónico, PII; formato y protección pendientes.",
+          "x-contract-status": "PROPOSED/PENDING"
+        }
+      },
+      "additionalProperties": true,
+      "required": [
+        "contactRef",
+        "destination"
+      ],
+      "x-required-fields-status": "PROPOSED/PENDING"
+    },
+    "ContactsDesiredPayload": {
+      "title": "ContactsDesiredPayload",
+      "type": "object",
+      "description": "PROPOSED/PENDING — estado deseado backend→nodo; estado aplicado cambia solo tras confirmación.",
+      "x-contract-status": "PROPOSED/PENDING",
+      "properties": {
+        "revision": {
+          "type": "string",
+          "description": "PROPOSED/PENDING — versión/época deseada para fencing; formato pendiente.",
+          "x-contract-status": "PROPOSED/PENDING"
+        },
+        "contacts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ContactTarget"
+          },
+          "description": "PROPOSED/PENDING — puede ser lista vacía según requisito.",
+          "x-contract-status": "PROPOSED/PENDING"
+        }
+      },
+      "additionalProperties": true,
+      "required": [
+        "revision",
+        "contacts"
+      ],
+      "x-required-fields-status": "PROPOSED/PENDING"
+    },
+    "ContactsAppliedPayload": {
+      "title": "ContactsAppliedPayload",
+      "type": "object",
+      "description": "PROPOSED/PENDING — confirmación nodo→backend de configuración aplicada o fallo conocido.",
+      "x-contract-status": "PROPOSED/PENDING",
+      "properties": {
+        "revision": {
+          "type": "string",
+          "description": "PROPOSED/PENDING — revisión exacta confirmada.",
+          "x-contract-status": "PROPOSED/PENDING"
+        },
+        "outcome": {
+          "type": "string",
+          "description": "PROPOSED/PENDING — vocabulario de aplicación/fallo pendiente.",
+          "x-contract-status": "PROPOSED/PENDING"
+        },
+        "appliedAt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "PROPOSED/PENDING — hora informada por nodo.",
+          "x-contract-status": "PROPOSED/PENDING",
+          "format": "date-time"
+        }
+      },
+      "additionalProperties": true,
+      "required": [
+        "revision",
+        "outcome"
+      ],
+      "x-required-fields-status": "PROPOSED/PENDING"
+    },
+    "ConnectivityPayload": {
+      "title": "ConnectivityPayload",
+      "type": "object",
+      "description": "PROPOSED/PENDING — presence/last-will; retención, estado y timestamp pendientes.",
+      "x-contract-status": "PROPOSED/PENDING",
+      "properties": {
+        "status": {
+          "type": "string",
+          "description": "PROPOSED/PENDING — estado observado; online/offline u otro vocabulario pendiente.",
+          "x-contract-status": "PROPOSED/PENDING"
+        },
+        "observedAt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "PROPOSED/PENDING — momento reportado.",
+          "x-contract-status": "PROPOSED/PENDING",
+          "format": "date-time"
+        }
+      },
+      "additionalProperties": true,
+      "required": [
+        "status"
+      ],
+      "x-required-fields-status": "PROPOSED/PENDING"
+    },
+    "SmsAttemptResultPayload": {
+      "title": "SmsAttemptResultPayload",
+      "type": "object",
+      "description": "PROPOSED/PENDING — resultado comunicado por nodo; demo Wi-Fi solo simula comportamiento y no equivale a SMS celular ni entrega.",
+      "x-contract-status": "PROPOSED/PENDING",
+      "properties": {
+        "eventId": {
+          "type": "string",
+          "description": "PROPOSED/PENDING — evento asociado.",
+          "x-contract-status": "PROPOSED/PENDING",
+          "format": "uuid"
+        },
+        "attemptId": {
+          "type": "string",
+          "description": "PROPOSED/PENDING — intento asociado.",
+          "x-contract-status": "PROPOSED/PENDING",
+          "format": "uuid"
+        },
+        "outcome": {
+          "type": "string",
+          "description": "PROPOSED/PENDING — resultado reportado; vocabulario pendiente y sin estado de entrega garantizada.",
+          "x-contract-status": "PROPOSED/PENDING"
+        },
+        "observedAt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "PROPOSED/PENDING — hora del intento/resultado si existe.",
+          "x-contract-status": "PROPOSED/PENDING",
+          "format": "date-time"
+        }
+      },
+      "additionalProperties": true,
+      "required": [
+        "eventId",
+        "attemptId",
+        "outcome"
+      ],
+      "x-required-fields-status": "PROPOSED/PENDING"
+    },
+    "NodeEventMessage": {
+      "title": "NodeEventMessage",
+      "allOf": [
+        {
+          "$ref": "#/$defs/MqttEnvelope"
+        },
+        {
+          "type": "object",
+          "description": "PROPOSED/PENDING — evento nodo→broker Mosquitto→backend.",
+          "x-contract-status": "PROPOSED/PENDING",
+          "properties": {
+            "payload": {
+              "$ref": "#/$defs/NodeEventPayload"
+            }
+          },
+          "required": [
+            "payload"
+          ],
+          "x-required-fields-status": "PROPOSED/PENDING"
+        }
+      ]
+    },
+    "EventApplicationAckMessage": {
+      "title": "EventApplicationAckMessage",
+      "allOf": [
+        {
+          "$ref": "#/$defs/MqttEnvelope"
+        },
+        {
+          "type": "object",
+          "description": "PROPOSED/PENDING — ACK aplicación backend→broker→nodo, después del commit PostgreSQL.",
+          "x-contract-status": "PROPOSED/PENDING",
+          "properties": {
+            "payload": {
+              "$ref": "#/$defs/EventApplicationAckPayload"
+            }
+          },
+          "required": [
+            "payload"
+          ],
+          "x-required-fields-status": "PROPOSED/PENDING"
+        }
+      ]
+    },
+    "LocationRequestMessage": {
+      "title": "LocationRequestMessage",
+      "allOf": [
+        {
+          "$ref": "#/$defs/MqttEnvelope"
+        },
+        {
+          "type": "object",
+          "description": "PROPOSED/PENDING — solicitud backend→broker→nodo.",
+          "x-contract-status": "PROPOSED/PENDING",
+          "properties": {
+            "payload": {
+              "$ref": "#/$defs/LocationRequestPayload"
+            }
+          },
+          "required": [
+            "payload"
+          ],
+          "x-required-fields-status": "PROPOSED/PENDING"
+        }
+      ]
+    },
+    "LocationResponseMessage": {
+      "title": "LocationResponseMessage",
+      "allOf": [
+        {
+          "$ref": "#/$defs/MqttEnvelope"
+        },
+        {
+          "type": "object",
+          "description": "PROPOSED/PENDING — respuesta nodo→broker→backend.",
+          "x-contract-status": "PROPOSED/PENDING",
+          "properties": {
+            "payload": {
+              "$ref": "#/$defs/LocationResponsePayload"
+            }
+          },
+          "required": [
+            "payload"
+          ],
+          "x-required-fields-status": "PROPOSED/PENDING"
+        }
+      ]
+    },
+    "ContactsDesiredMessage": {
+      "title": "ContactsDesiredMessage",
+      "allOf": [
+        {
+          "$ref": "#/$defs/MqttEnvelope"
+        },
+        {
+          "type": "object",
+          "description": "PROPOSED/PENDING — configuración deseada backend→broker→nodo.",
+          "x-contract-status": "PROPOSED/PENDING",
+          "properties": {
+            "payload": {
+              "$ref": "#/$defs/ContactsDesiredPayload"
+            }
+          },
+          "required": [
+            "payload"
+          ],
+          "x-required-fields-status": "PROPOSED/PENDING"
+        }
+      ]
+    },
+    "ContactsAppliedMessage": {
+      "title": "ContactsAppliedMessage",
+      "allOf": [
+        {
+          "$ref": "#/$defs/MqttEnvelope"
+        },
+        {
+          "type": "object",
+          "description": "PROPOSED/PENDING — confirmación nodo→broker→backend.",
+          "x-contract-status": "PROPOSED/PENDING",
+          "properties": {
+            "payload": {
+              "$ref": "#/$defs/ContactsAppliedPayload"
+            }
+          },
+          "required": [
+            "payload"
+          ],
+          "x-required-fields-status": "PROPOSED/PENDING"
+        }
+      ]
+    },
+    "ConnectivityMessage": {
+      "title": "ConnectivityMessage",
+      "allOf": [
+        {
+          "$ref": "#/$defs/MqttEnvelope"
+        },
+        {
+          "type": "object",
+          "description": "PROPOSED/PENDING — presencia/estado nodo→broker→backend.",
+          "x-contract-status": "PROPOSED/PENDING",
+          "properties": {
+            "payload": {
+              "$ref": "#/$defs/ConnectivityPayload"
+            }
+          },
+          "required": [
+            "payload"
+          ],
+          "x-required-fields-status": "PROPOSED/PENDING"
+        }
+      ]
+    },
+    "SmsAttemptResultMessage": {
+      "title": "SmsAttemptResultMessage",
+      "allOf": [
+        {
+          "$ref": "#/$defs/MqttEnvelope"
+        },
+        {
+          "type": "object",
+          "description": "PROPOSED/PENDING — intento SMS reportado por nodo; backend no ejecuta SMS celular.",
+          "x-contract-status": "PROPOSED/PENDING",
+          "properties": {
+            "payload": {
+              "$ref": "#/$defs/SmsAttemptResultPayload"
+            }
+          },
+          "required": [
+            "payload"
+          ],
+          "x-required-fields-status": "PROPOSED/PENDING"
+        }
+      ]
+    }
+  }
+}

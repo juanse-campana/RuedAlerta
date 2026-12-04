@@ -1,0 +1,96 @@
+.button {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border: 1px solid transparent;
+  border-radius: calc(var(--radius) - 0.25rem);
+  padding: 0.55rem 0.8rem;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 800;
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+}
+
+.button:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 3px;
+}
+
+.primary {
+  border-color: var(--ring);
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.secondary {
+  border-color: var(--ring);
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.destructive {
+  border-color: var(--destructive);
+  background: var(--destructive);
+  color: var(--destructive-foreground);
+}
+
+.primary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--primary) 84%, var(--ring));
+}
+
+.secondary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--primary) 16%, var(--background));
+}
+
+.destructive:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--destructive) 84%, var(--black));
+}
+
+.button:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+.processing {
+  cursor: progress;
+}
+
+.button.processing:disabled {
+  cursor: progress;
+}
+
+.label {
+  min-width: 0;
+}
+
+.spinner {
+  width: 1em;
+  height: 1em;
+  flex: 0 0 auto;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .button {
+    transition:
+      background-color var(--motion-duration) var(--motion-easing),
+      border-color var(--motion-duration) var(--motion-easing),
+      color var(--motion-duration) var(--motion-easing);
+  }
+
+  .spinner {
+    animation: spin 0.9s linear infinite;
+  }
+
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+}

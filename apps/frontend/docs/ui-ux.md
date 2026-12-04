@@ -1,6 +1,6 @@
 # Especificación funcional de UI/UX del frontend de RuedAlerta
 
-**Estado:** propuesta de experiencia para revisión; no describe una interfaz ya implementada ni reemplaza los casos de uso o requisitos del producto. El frontend actual es una plantilla inicial. La aplicación prevista usa Next.js, TypeScript y App Router; API, contrato frontend-backend y protocolo MQTT aún no están definidos.  
+**Estado:** propuesta de experiencia para revisión; no describe una interfaz ya implementada ni reemplaza los casos de uso o requisitos del producto. El frontend actual es una plantilla inicial. La aplicación prevista usa Next.js, TypeScript y App Router. Para el MVP se decidió HTTP/REST para solicitudes y WebSocket para avisos asíncronos en vivo; las rutas, los mensajes y sus detalles de autenticación siguen pendientes. MQTT es el canal previsto entre nodo, Mosquitto y backend; temas y payloads siguen pendientes.
 **Propósito:** dar a diseño y desarrollo un mapa verificable de actores, flujos, secciones y pantallas para una primera interfaz de usuario, manteniendo explícitas las decisiones abiertas.
 
 ## Cómo leer esta especificación
@@ -23,8 +23,19 @@
 | Documentado | La lista de contactos se sincroniza por nodo. Sin conexión, el nodo conserva la última lista recibida; un contacto eliminado puede recibir SMS hasta aplicar el cambio. La interfaz debe distinguir sincronización pendiente/completa. |
 | Confirmado para el alcance semestral | Se simula el comportamiento de SMS mediante Wi-Fi. No hay SMS celular real, llamadas ni notificaciones reales al ECU 911. Toda simulación debe identificarse de forma visible y no afirmar entrega real. |
 | Documentado | Eventos y solicitudes/respuestas de ubicación se conservan hasta eliminación por el usuario; no se introduce TTL automático. El usuario puede eliminar esos registros. |
-| Pendiente | La API, el contrato de estados, la autenticación de sesión, vinculación/aprovisionamiento de nodos, plazos de espera, caducidad de solicitudes en curso, filtros, proveedor de avisos, ubicación en mapa/coordenadas y políticas de notificación no están cerrados. El frontend no se conecta directamente a MQTT. |
+| Pendiente | Las rutas/DTOs HTTP, los mensajes y el handshake WebSocket, el contrato de estados, la autenticación de sesión, vinculación/aprovisionamiento de nodos, plazos de espera, caducidad de solicitudes en curso, filtros, proveedor de avisos, ubicación en mapa/coordenadas y políticas de notificación no están cerrados. HTTP/REST + WebSocket es la decisión de transporte para el MVP; el frontend no se conecta directamente a MQTT. |
 | Pendiente | Diseño visual, accesibilidad verificable, criterios de responsive y navegación final. No se seleccionan librerías, tokens, mapas ni estrategia de estado. |
+
+### Regla de transporte frontend–backend
+
+| Necesidad de interfaz | Canal previsto |
+|---|---|
+| Iniciar sesión, consultar/cargar datos, crear/editar/eliminar recursos, subir fotos o iniciar una acción del usuario | HTTP/REST. Incluye iniciar una solicitud de ubicación o eliminación de cuenta. |
+| Recibir cambios asíncronos visibles mientras el usuario está conectado | WebSocket autenticado: evento persistido, conectividad del nodo, resultado de ubicación, estado de sincronización de contactos y resultado conocido de un intento de notificación. El progreso de eliminación de cuenta solo se envía si la sesión/canal aún está autorizado. |
+| Cargar el estado inicial, abrir un detalle/historial o recuperar cambios después de una desconexión | HTTP/REST, que entrega el estado canónico persistido. WebSocket puede sustituir el polling periódico para avisos en vivo, no las operaciones REST. |
+| Comunicación del nodo con el sistema | MQTT a través de Mosquitto hacia el backend. El navegador no se conecta directamente al broker. |
+
+El backend persiste el cambio antes de publicar el aviso WebSocket. Los avisos son transitorios: no se garantiza su recepción cuando la interfaz está desconectada ni se promete replay durable. Al recuperar la conexión, la interfaz vuelve a cargar por HTTP/REST el estado e historial; los mensajes WS no se consideran fuente de verdad ni evidencia de entrega de SMS/correo.
 
 ## 2. Actores de interfaz y límites
 
@@ -49,16 +60,16 @@ sequenceDiagram
   participant F as Frontend
   participant B as Backend/correo
   U->>F: Completa registro (datos requeridos y contraseña)
-  F->>B: Solicita crear cuenta
+  F->>B: HTTP/REST: solicita crear cuenta
   B-->>U: Envía verificación por correo
-  U->>B: Verifica correo
+  U->>B: Abre enlace de verificación
   U->>F: Inicia sesión con correo y contraseña
-  F->>B: Solicita autenticación
+  F->>B: HTTP/REST: solicita autenticación
   B-->>F: Autoriza sesión o deniega acceso
   F-->>U: Muestra inicio autenticado o error recuperable
   opt Contraseña olvidada
     U->>F: Solicita recuperación
-    F->>B: Solicita enlace de recuperación
+    F->>B: HTTP/REST: solicita enlace de recuperación
     B-->>U: Envía correo
   end
 ```
@@ -69,9 +80,9 @@ sequenceDiagram
 
 ```mermaid
 flowchart LR
-  U[Usuario autenticado] --> V[Crear vehículo: alias, tipo y datos opcionales]
-  V --> P[Agregar hasta 10 fotos privadas, si desea]
-  P --> N[Iniciar vinculación de nodo]
+  U[Usuario autenticado] --> V[HTTP/REST: crear vehículo con alias, tipo y datos opcionales]
+  V --> P[HTTP/REST: agregar hasta 10 fotos privadas, si desea]
+  P --> N[HTTP/REST: iniciar vinculación de nodo]
   N --> B[Backend comprueba identidad, propiedad y vinculación]
   B -->|aceptada| D[Detalle del vehículo/nodo y estado conocido]
   B -->|rechazada| E[Mostrar error sin crear vínculo]
@@ -86,15 +97,19 @@ sequenceDiagram
   actor U as Usuario
   participant F as Frontend
   participant B as Backend
+  participant M as Mosquitto
   participant N as Nodo
   U->>F: Crea/edita contacto y lo asigna a nodo(s)
-  F->>B: Guarda cambios validados
-  B->>N: Solicita aplicar lista actualizada
+  F->>B: HTTP/REST: guarda cambios validados
+  B->>B: Persiste la selección de contactos
+  B-->>F: HTTP/REST: cambio guardado; sincronización pendiente
+  B->>M: MQTT: solicita aplicar lista actualizada
+  M->>N: MQTT: entrega la actualización
   alt Nodo conectado y confirma aplicación
-    N-->>B: Confirma lista aplicada
-    B-->>F: Sincronización completa
-  else Nodo desconectado o sin confirmación
-    B-->>F: Cambio guardado; sincronización pendiente
+    N-->>M: MQTT: confirma lista aplicada
+    M-->>B: MQTT: entrega confirmación
+    B-->>F: WebSocket contacts.synchronization.changed
+  else Nodo desconectado o sin confirmación posterior
     Note over N: Sigue usando última lista recibida
   end
   F-->>U: Muestra estado y advertencia acorde
@@ -107,20 +122,25 @@ Al eliminar contacto, la advertencia debe indicar que el nodo desconectado puede
 ```mermaid
 sequenceDiagram
   participant N as Nodo
+  participant M as Mosquitto
   participant B as Backend
   participant F as Frontend
   actor U as Usuario
   N->>N: Detecta evento y lo conserva localmente
-  N->>B: Publica evento cuando hay conectividad
+  N->>M: MQTT: publica evento cuando hay conectividad
+  M->>B: MQTT: entrega evento
   B->>B: Autoriza origen, registra idempotentemente y conserva datos disponibles
-  B-->>N: Confirma persistencia tras guardar
-  B-->>F: Expone evento y resultados conocidos de intentos
+  B->>M: MQTT: confirma persistencia tras guardar
+  M-->>N: MQTT: entrega confirmación
+  B-->>F: WebSocket event.registered / notification.attempt.updated (si está conectada)
+  F->>B: HTTP/REST: consulta historial o detalle canónico
   F-->>U: Actualiza historial/indicador del evento
   U->>F: Abre detalle
   F-->>U: Muestra tipo, nodo/vehículo, tiempos y ubicación conocidos
 ```
 
 La UI no presenta hora/ubicación desconocida como dato confirmado, ni afirma entrega de aviso sin evidencia. Si el canal es demo, su estado se etiqueta como simulado.
+Los avisos WebSocket son transitorios: si el frontend no está conectado, no se asume su recepción ni se promete replay. Al conectarse o reconectarse, la interfaz carga por HTTP/REST el estado e historial canónicos antes de mostrar los datos como actuales.
 
 ### 3.5 Solicitar ubicación
 
@@ -129,17 +149,25 @@ sequenceDiagram
   actor U as Usuario
   participant F as Frontend
   participant B as Backend
+  participant M as Mosquitto
   participant N as Nodo
   U->>F: Solicita ubicación del nodo propio
-  F->>B: Envía solicitud
+  F->>B: HTTP/REST: inicia solicitud
   B->>B: Autoriza y registra solicitud independiente
-  B->>N: Remite solicitud cuando el protocolo lo permita
+  B-->>F: HTTP/REST: confirma recepción y estado inicial
+  B->>M: MQTT: remite solicitud cuando el protocolo lo permita
+  M->>N: MQTT: entrega solicitud
   alt Nodo responde con ubicación
-    N-->>B: Coordenadas y momento de obtención disponibles
-    B-->>F: Estado y respuesta actuales
+    N-->>M: MQTT: coordenadas y momento de obtención disponibles
+    M-->>B: MQTT: entrega respuesta
+    B->>B: Persiste respuesta
+    B-->>F: WebSocket location.request.updated (si está conectada)
+    F->>B: HTTP/REST: consulta respuesta persistida
     F-->>U: Muestra coordenadas y hora de obtención
   else Sin respuesta actual / nodo offline / ubicación indisponible
-    B-->>F: Estado de indisponibilidad conocido
+    B->>B: Persiste estado de indisponibilidad conocido
+    B-->>F: WebSocket location.request.updated (si está conectada)
+    F->>B: HTTP/REST: consulta estado actual
     F-->>U: Indica que no hay ubicación actual; no muestra una antigua como actual
   end
 ```
@@ -151,18 +179,26 @@ Mapa, tiempo de espera y uso/visualización de última ubicación están pendien
 ```mermaid
 sequenceDiagram
   participant N as Nodo
+  participant M as Mosquitto
   participant B as Backend
   participant F as Frontend
   actor U as Usuario
   N--xB: Se pierde comunicación
   Note over N: Conserva eventos y última lista local de contactos
   F-->>U: Indica estado conocido desconectado y última comunicación, si se conoce
-  N->>B: Al reconectar, reintenta eventos con ID estable
+  N->>M: MQTT: al reconectar, reintenta eventos con ID estable
+  M->>B: MQTT: entrega/reintenta el evento
   B->>B: Evita duplicados y confirma eventos ya persistidos
-  B-->>N: Confirmación de aplicación
-  N->>B: Sincroniza resultados/actualización de contactos según contrato
-  B-->>F: Actualiza estado/sincronización disponible
+  B->>M: MQTT: confirmación de aplicación
+  M-->>N: MQTT: entrega confirmación
+  N->>M: MQTT: sincroniza resultados/actualización de contactos según contrato
+  M->>B: MQTT: entrega estado de sincronización
+  B-->>F: WebSocket node.connectivity.changed / contacts.synchronization.changed (si está conectada)
   F-->>U: Diferencia conectado de persistencia y de entrega de aviso
+  opt El frontend también se reconecta o reanuda la sesión
+    F->>B: Reabre canal WebSocket autenticado
+    F->>B: HTTP/REST: resincroniza estado e historial canónicos
+  end
 ```
 
 `Conectado` es estado de conectividad observado, no prueba de persistencia de eventos ni de entrega SMS/correo. Tiempos y granularidad de health check están pendientes.
@@ -176,20 +212,20 @@ sequenceDiagram
   participant B as Backend
   participant M as Broker
   U->>F: Solicita eliminación y confirma explícitamente
-  F->>B: Inicia proceso autorizado
+  F->>B: HTTP/REST: inicia proceso autorizado
   B->>B: Marca pendiente y bloquea acciones/procesamiento asociados
   B->>M: Solicita revocación de nodos
   alt Revocación confirmada
     M-->>B: Confirmación
     B->>B: Completa eliminación y desvincula nodos
-    B-->>F: Estado completado
+    B-->>F: WebSocket account.deletion.updated si la conexión sigue autorizada
   else Broker no confirma
-    B-->>F: Estado pendiente; reintento requerido
+    B-->>F: WebSocket account.deletion.updated si la conexión sigue autorizada
   end
   F-->>U: Muestra estado sin afirmar revocación no confirmada
 ```
 
-No se propone ruta de recuperación de fallos permanentes hasta definición del producto; el frontend no debe afirmar finalización mientras la revocación no esté confirmada.
+No se propone ruta de recuperación de fallos permanentes hasta definición del producto; el frontend no debe afirmar finalización mientras la revocación no esté confirmada. Como el proceso puede revocar la sesión y cerrar el canal, el estado también debe poder consultarse por una operación HTTP/REST segura cuando el producto lo permita.
 
 ## 4. Mapa de navegación propuesto
 
@@ -240,6 +276,19 @@ En esta tabla, las validaciones de seguridad deben ocurrir en backend aunque la 
 | S-10 | **Ubicación y solicitudes** (solicitud nueva + historial de solicitudes/respuestas) | Usuario; pedir coordenadas del nodo propio; consultar estado/resultados y momento de obtención; eliminar solicitudes/respuestas propias. | Solicitud pendiente, respuesta disponible, nodo offline, sin ubicación actual, error/timeout cuando se defina. Nunca presentar posición antigua como actual; sin mapa por ahora, coordenadas y estado bastan como propuesta. Sin TTL automático; timeout y stale policy pendientes. | Backend verifica propiedad para consultar/solicitar/borrar; proteger coordenadas por su sensibilidad. CU-04, CU-11; RF-03, RF-05, RF-06, RF-21, RF-33; RNF-05. |
 | S-11 | **Cuenta y privacidad** | Usuario autenticado; consultar/editar datos de perfil; cerrar sesión; pedir eliminación de cuenta y confirmar explícitamente. | Estados de cuenta activa, eliminación pendiente de revocación, eliminación completada o error recuperable si backend lo expone. Advertencia clara del efecto irreversible antes de confirmar. | Solo cuenta propia; no afirmar eliminación o revocación hasta confirmación backend/broker. La revocación del token de acceso vigente tiene mecanismo pendiente. CU-01, CU-12; RF-23, RF-30, RF-34; RNF-04/05. |
 | S-12 | **Confirmaciones y errores contextuales** (modal/toast inline, no screen independiente) | Usuario; confirmar operaciones destructivas (borrar registro/contacto/cuenta), mostrar resultado de guardado, sincronización y errores accionables. | Confirmación previa a borrado; no perder cambios no guardados; retry solo cuando operación y su idempotencia lo permitan; error conservador si estado remoto es incierto. | No incluir PII/secretos en mensajes; no presentar éxito si backend no lo confirmó. CU-03, CU-10–CU-12; RF-12, RF-27–RF-30, RF-33. |
+
+### Transporte previsto por pantalla
+
+| Pantallas/flujo | HTTP/REST | Avisos WebSocket complementarios |
+|---|---|---|
+| S-01 Acceso; perfil; S-05 vehículo/fotos; S-06 vinculación/reasignación | Autenticación, carga y cambios iniciados por el usuario. | Ninguno definido para estas operaciones; no reemplazar REST por WS. |
+| S-02 Inicio; S-03 lista; S-04 detalle | Cargar resumen/lista/estado actual y detalles. El endpoint REST agregado del resumen de Inicio aún no está definido en el inventario backend. | `event.registered`, `node.connectivity.changed` y `notification.attempt.updated` para refrescar indicadores mientras la UI está conectada. |
+| S-07 Contactos | CRUD, asignación por nodo y consulta del estado actual de sincronización. | `contacts.synchronization.changed` informa el resultado o estado pendiente de aplicación por el nodo. |
+| S-08 Historial; S-09 detalle de evento | Consultar, abrir, refrescar o eliminar historial/detalles. | `event.registered` y `notification.attempt.updated`; la UI puede volver a consultar por REST para los datos canónicos. |
+| S-10 Ubicación/solicitudes | Iniciar solicitud, consultar lista/detalle y eliminar registros. | `location.request.updated` comunica respuesta/indisponibilidad conocida. |
+| S-11 Cuenta; S-12 confirmaciones | Consultar/editar perfil, iniciar acciones y obtener confirmaciones síncronas. | `account.deletion.updated` solo mientras la conexión permanezca autenticada y autorizada; recuperar estado por REST después de desconexión si el flujo seguro lo permite. |
+
+La tabla describe el transporte previsto, no endpoints o mensajes implementados. Los nombres de eventos son propuestos; la UI no debe depender de campos o payloads aún no acordados.
 
 ## 6. Reglas transversales de experiencia
 
@@ -304,7 +353,7 @@ IDs verificados en `docs/casos-de-uso.md` y `docs/requisitos-ieee830.md`; `IE-*`
 ### Decisiones que requieren cierre antes de especificar detalle visual o implementar
 
 1. ¿Cuál será el procedimiento seguro para aprovisionar, identificar, vincular y transferir nodo? ¿Qué datos y estados puede exponer backend?
-2. ¿Cuál es el contrato de estados y actualización de conectividad/sincronización? ¿Se comunicará estado por nodo, contacto y versión aplicada?
+2. ¿Qué estados de conectividad/sincronización y qué cambios visibles se publicarán por WebSocket? ¿Se comunicará estado por nodo, contacto y versión aplicada, y qué lectura REST permite recuperar el estado canónico?
 3. ¿Qué campos, permisos, formato, expiración y protección tendrá sesión/token? ¿Cómo se revela correo no verificado y se evita enumeración de cuentas?
 4. ¿Qué estado exacto representa cada intento de email/SMS simulado, quién lo origina y qué evidencia permite comunicarlo?
 5. ¿Cuál es la espera de ubicación, qué hacer con respuesta tardía, y se ofrecerá únicamente coordenada o luego mapa? ¿Cómo señalar momento/antigüedad?
@@ -329,8 +378,9 @@ IDs verificados en `docs/casos-de-uso.md` y `docs/requisitos-ieee830.md`; `IE-*`
 
 - [x] Se comprobó que la rama fuente es `develop`; las referencias CU/RF/RNF/IE citadas existen en los documentos consultados.
 - [x] No se inventó rol administrador; CU-09 se asigna al operador y queda fuera del producto de usuario.
-- [x] Se distinguen documento de requisitos/propuesta de UX de implementación funcional: el frontend es starter y API/protocolo no están cerrados.
+- [x] Se distinguen documento de requisitos/propuesta de UX de implementación funcional: el frontend es starter; la decisión HTTP/REST + WebSocket está definida, pero sus contratos aún no están cerrados.
 - [x] Se conserva propiedad por usuario y autoridad backend; no se supone conexión MQTT desde frontend.
+- [x] Se diferencia HTTP/REST para operaciones/carga/resincronización de WebSocket para avisos asíncronos; no se representa WS como reemplazo de REST.
 - [x] Contactos offline, ubicación no actual, eventos pendientes/reintentos e intentos sin confirmación se presentan sin sobreafirmar sincronización/persistencia/entrega.
 - [x] Eventos y solicitudes no reciben TTL inventado; se refleja eliminación iniciada por usuario.
 - [x] La simulación semestral queda rotulada y separada de SMS celular/ECU 911 reales.

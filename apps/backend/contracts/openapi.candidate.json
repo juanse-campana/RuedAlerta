@@ -1,0 +1,3733 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "RuedAlerta Backend API — contrato candidato",
+    "version": "1.0.0-candidate.1",
+    "description": "CANDIDATO NO CONGELADO (PROPOSED/PENDING). Basado en los inventarios de endpoints y requisitos. Solo GET /api/v1/health existe en el scaffold; no hay rutas de negocio implementadas. HTTP/REST gestiona comandos/consultas y mantiene la fuente de verdad; WebSocket solo avisa; MQTT comunica nodo–Mosquitto–backend. Todas las operaciones de negocio y sus DTO/estados requieren aprobación explícita.",
+    "x-contract-status": "PROPOSED/PENDING"
+  },
+  "x-contract-status": "PROPOSED/PENDING",
+  "x-versioning-status": "PROPOSED/PENDING — /api/v1 es sugerido; política de compatibilidad/retiro pendiente.",
+  "x-source-of-truth": [
+    "apps/backend/docs/inventario-endpoints-backend.md",
+    "apps/backend/docs/inventario-requisitos-backend.md",
+    "apps/backend/docs/plan-desarrollo-backend.md"
+  ],
+  "tags": [
+    {
+      "name": "Autenticación",
+      "description": "PROPOSED/PENDING — clasificación candidata.",
+      "x-contract-status": "PROPOSED/PENDING"
+    },
+    {
+      "name": "Perfil y cuenta",
+      "description": "PROPOSED/PENDING — clasificación candidata.",
+      "x-contract-status": "PROPOSED/PENDING"
+    },
+    {
+      "name": "Nodos",
+      "description": "PROPOSED/PENDING — clasificación candidata.",
+      "x-contract-status": "PROPOSED/PENDING"
+    },
+    {
+      "name": "Nodos y asignaciones",
+      "description": "PROPOSED/PENDING — clasificación candidata.",
+      "x-contract-status": "PROPOSED/PENDING"
+    },
+    {
+      "name": "Vehículos y catálogo",
+      "description": "PROPOSED/PENDING — clasificación candidata.",
+      "x-contract-status": "PROPOSED/PENDING"
+    },
+    {
+      "name": "Fotos",
+      "description": "PROPOSED/PENDING — clasificación candidata.",
+      "x-contract-status": "PROPOSED/PENDING"
+    },
+    {
+      "name": "Contactos",
+      "description": "PROPOSED/PENDING — clasificación candidata.",
+      "x-contract-status": "PROPOSED/PENDING"
+    },
+    {
+      "name": "Eventos y avisos",
+      "description": "PROPOSED/PENDING — clasificación candidata.",
+      "x-contract-status": "PROPOSED/PENDING"
+    },
+    {
+      "name": "Ubicación",
+      "description": "PROPOSED/PENDING — clasificación candidata.",
+      "x-contract-status": "PROPOSED/PENDING"
+    },
+    {
+      "name": "Operación",
+      "description": "PROPOSED/PENDING — clasificación candidata.",
+      "x-contract-status": "PROPOSED/PENDING"
+    }
+  ],
+  "paths": {
+    "/api/v1/auth/registrations": {
+      "post": {
+        "operationId": "registerAccount",
+        "summary": "Registrar cuenta",
+        "description": "PROPOSED/PENDING — Anti-enumeración y verificación pendientes. Path, método, DTO, validación, respuesta y autorización de negocio requieren aprobación.",
+        "tags": [
+          "Autenticación"
+        ],
+        "parameters": [],
+        "responses": {
+          "202": {
+            "description": "PROPOSED/PENDING — estado/envelope y semántica pendientes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidateDataResponse"
+                }
+              }
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          },
+          "default": {
+            "description": "PROPOSED/PENDING — catálogo de error/estados HTTP pendiente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidateErrorResponse"
+                }
+              }
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          }
+        },
+        "x-contract-status": "PROPOSED/PENDING",
+        "x-traceability": "CU-01; RF-01, RF-23",
+        "x-candidate-recommendation": "HTTP 202 es estado candidato, no congelado.",
+        "security": [],
+        "x-auth-status": "PROPOSED/PENDING",
+        "requestBody": {
+          "required": true,
+          "description": "PROPOSED/PENDING — requiredness/media type son placeholders.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegistrationRequest"
+              }
+            }
+          },
+          "x-contract-status": "PROPOSED/PENDING"
+        }
+      }
+    },
+    "/api/v1/auth/email-verification-requests": {
+      "post": {
+        "operationId": "requestEmailVerification",
+        "summary": "Solicitar verificación de correo",
+        "description": "PROPOSED/PENDING — Expiración, reenvío y límites pendientes. Path, método, DTO, validación, respuesta y autorización de negocio requieren aprobación.",
+        "tags": [
+          "Autenticación"
+        ],
+        "parameters": [],
+        "responses": {
+          "202": {
+            "description": "PROPOSED/PENDING — estado/envelope y semántica pendientes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidateDataResponse"
+                }
+              }
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          },
+          "default": {
+            "description": "PROPOSED/PENDING — catálogo de error/estados HTTP pendiente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidateErrorResponse"
+                }
+              }
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          }
+        },
+        "x-contract-status": "PROPOSED/PENDING",
+        "x-traceability": "CU-01; RF-01",
+        "x-candidate-recommendation": "HTTP 202 es estado candidato, no congelado.",
+        "security": [],
+        "x-auth-status": "PROPOSED/PENDING",
+        "requestBody": {
+          "required": true,
+          "description": "PROPOSED/PENDING — requiredness/media type son placeholders.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailRequest"
+              }
+            }
+          },
+          "x-contract-status": "PROPOSED/PENDING"
+        }
+      }
+    },
+    "/api/v1/auth/email-verification-confirmations": {
+      "post": {
+        "operationId": "confirmEmailVerification",
+        "summary": "Confirmar correo",
+        "description": "PROPOSED/PENDING — Token de un uso y expiración pendientes. Path, método, DTO, validación, respuesta y autorización de negocio requieren aprobación.",
+        "tags": [
+          "Autenticación"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "PROPOSED/PENDING — estado/envelope y semántica pendientes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidateDataResponse"
+                }
+              }
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          },
+          "default": {
+            "description": "PROPOSED/PENDING — catálogo de error/estados HTTP pendiente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidateErrorResponse"
+                }
+              }
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          }
+        },
+        "x-contract-status": "PROPOSED/PENDING",
+        "x-traceability": "CU-01; RF-01",
+        "x-candidate-recommendation": "HTTP 200 es estado candidato, no congelado.",
+        "security": [],
+        "x-auth-status": "PROPOSED/PENDING",
+        "requestBody": {
+          "required": true,
+          "description": "PROPOSED/PENDING — requiredness/media type son placeholders.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProofConfirmationRequest"
+              }
+            }
+          },
+          "x-contract-status": "PROPOSED/PENDING"
+        }
+      }
+    },
+    "/api/v1/auth/sessions": {
+      "post": {
+        "operationId": "createSession",
+        "summary": "Crear sesión",
+        "description": "PROPOSED/PENDING — Cuenta verificada; transporte de tokens pendiente. Path, método, DTO, validación, respuesta y autorización de negocio requieren aprobación.",
+        "tags": [
+          "Autenticación"
+        ],
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "PROPOSED/PENDING — estado/envelope y semántica pendientes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidateDataResponse"
+                }
+              }
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          },
+          "default": {
+            "description": "PROPOSED/PENDING — catálogo de error/estados HTTP pendiente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidateErrorResponse"
+                }
+              }
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          }
+        },
+        "x-contract-status": "PROPOSED/PENDING",
+        "x-traceability": "CU-01; RF-01, RF-34",
+        "x-candidate-recommendation": "HTTP 201 es estado candidato, no congelado.",
+        "security": [],
+        "x-auth-status": "PROPOSED/PENDING",
+        "requestBody": {
+          "required": true,
+          "description": "PROPOSED/PENDING — requiredness/media type son placeholders.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SessionCreationRequest"
+              }
+            }
+          },
+          "x-contract-status": "PROPOSED/PENDING"
+        }
+      }
+    },
+    "/api/v1/auth/session-renewals": {
+      "post": {
+        "operationId": "renewSession",
+        "summary": "Renovar sesión",
+        "description": "PROPOSED/PENDING — Rotación, expiración y transporte pendientes. Path, método, DTO, validación, respuesta y autorización de negocio requieren aprobación.",
+        "tags": [
+          "Autenticación"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "PROPOSED/PENDING — estado/envelope y semántica pendientes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidateDataResponse"
+                }
+              }
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          },
+          "default": {
+            "description": "PROPOSED/PENDING — catálogo de error/estados HTTP pendiente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidateErrorResponse"
+                }
+              }
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          }
+        },
+        "x-contract-status": "PROPOSED/PENDING",
+        "x-traceability": "CU-01; RF-01, RF-34",
+        "x-candidate-recommendation": "HTTP 200 es estado candidato, no congelado.",
+        "security": [
+          {
+            "candidateRefreshCookie": []
+          }
+        ],
+        "x-auth-status": "PROPOSED/PENDING",
+        "requestBody": {
+          "required": true,
+          "description": "PROPOSED/PENDING — requiredness/media type son placeholders.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CandidateRequest"
+              }
+            }
+          },
+          "x-contract-status": "PROPOSED/PENDING"
+        }
+      }
+    },
+    "/api/v1/auth/sessions/current": {
+      "delete": {
+        "operationId": "closeCurrentSession",
+        "summary": "Cerrar sesión actual",
+        "description": "PROPOSED/PENDING — Efecto sobre JWT emitidos pendiente. Path, método, DTO, validación, respuesta y autorización de negocio requieren aprobación.",
+        "tags": [
+          "Autenticación"
+        ],
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": "PROPOSED/PENDING — no-body response candidate."
+          },
+          "default": {
+            "description": "PROPOSED/PENDING — catálogo de error/estados HTTP pendiente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidateErrorResponse"
+                }
+              }
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          }
+        },
+        "x-contract-status": "PROPOSED/PENDING",
+        "x-traceability": "CU-01; RF-34",
+        "x-candidate-recommendation": "HTTP 204 es estado candidato, no congelado.",
+        "security": [
+          {
+            "candidateBearer": []
+          }
+        ],
+        "x-auth-status": "PROPOSED/PENDING"
+      }
+    },
+    "/api/v1/auth/password-recovery-requests": {
+      "post": {
+        "operationId": "requestPasswordRecovery",
+        "summary": "Solicitar recuperación",
+        "description": "PROPOSED/PENDING — Respuesta anti-enumeración y límites pendientes. Path, método, DTO, validación, respuesta y autorización de negocio requieren aprobación.",
+        "tags": [
+          "Autenticación"
+        ],
+        "parameters": [],
+        "responses": {
+          "202": {
+            "description": "PROPOSED/PENDING — estado/envelope y semántica pendientes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidateDataResponse"
+                }
+              }
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          },
+          "default": {
+            "description": "PROPOSED/PENDING — catálogo de error/estados HTTP pendiente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidateErrorResponse"
+                }
+              }
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          }
+        },
+        "x-contract-status": "PROPOSED/PENDING",
+        "x-traceability": "CU-01; RF-01",
+        "x-candidate-recommendation": "HTTP 202 es estado candidato, no congelado.",
+        "security": [],
+        "x-auth-status": "PROPOSED/PENDING",
+        "requestBody": {
+          "required": true,
+          "description": "PROPOSED/PENDING — requiredness/media type son placeholders.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailRequest"
+              }
+            }
+          },
+          "x-contract-status": "PROPOSED/PENDING"
+        }
+      }
+    },
+    "/api/v1/auth/password-recovery-confirmations": {
+      "post": {
+        "operationId": "confirmPasswordRecovery",
+        "summary": "Confirmar recuperación",
+        "description": "PROPOSED/PENDING — Política de contraseña e invalidación pendientes. Path, método, DTO, validación, respuesta y autorización de negocio requieren aprobación.",
+        "tags": [
+          "Autenticación"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "PROPOSED/PENDING — estado/envelope y semántica pendientes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidateDataResponse"
+                }
+              }
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          },
+          "default": {
+            "description": "PROPOSED/PENDING — catálogo de error/estados HTTP pendiente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidateErrorResponse"
+                }
+              }
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          }
+        },
+        "x-contract-status": "PROPOSED/PENDING",
+        "x-traceability": "CU-01; RF-01",
+        "x-candidate-recommendation": "HTTP 200 es estado candidato, no congelado.",
+        "security": [],
+        "x-auth-status": "PROPOSED/PENDING",
+        "requestBody": {
+          "required": true,
+          "description": "PROPOSED/PENDING — requiredness/media type son placeholders.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasswordRecoveryConfirmationRequest"
+              }
+            }
+          },
+          "x-contract-status": "PROPOSED/PENDING"
+        }
+      }
+    },
+    "/api/v1/me": {
+      "get": {
+        "operationId": "getCurrentUser",
+        "summary": "Consultar perfil propio",
+        "description": "PROPOSED/PENDING — Campos de salida pendientes. Path, método, DTO, validación, respuesta y autorización de negocio requieren aprobación.",
+        "tags": [
+          "Perfil y cuenta"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "PROPOSED/PENDING — estado/envelope y semántica pendientes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidateDataResponse"
+                }
+              }
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          },
+          "default": {
+            "description": "PROPOSED/PENDING — catálogo de error/estados HTTP pendiente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidateErrorResponse"
+                }
+              }
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          }
+        },
+        "x-contract-status": "PROPOSED/PENDING",
+        "x-traceability": "CU-01; RF-23",
+        "x-candidate-recommendation": "HTTP 200 es estado candidato, no congelado.",
+        "security": [
+          {
+            "candidateBearer": []
+          }
+        ],
+        "x-auth-status": "PROPOSED/PENDING"
+      },
+      "patch": {
+        "operationId": "updateCurrentUser",
+        "summary": "Editar perfil propio",
+        "description": "PROPOSED/PENDING — Correo/teléfono editables y reverificación pendientes. Path, método, DTO, validación, respuesta y autorización de negocio requieren aprobación.",
+        "tags": [
+          "Perfil y cuenta"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "PROPOSED/PENDING — estado/envelope y semántica pendientes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidateDataResponse"
+                }
+              }
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          },
+          "default": {
+            "description": "PROPOSED/PENDING — catálogo de error/estados HTTP pendiente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidateErrorResponse"
+                }
+              }
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          }
+        },
+        "x-contract-status": "PROPOSED/PENDING",
+        "x-traceability": "CU-01; RF-23",
+        "x-candidate-recommendation": "HTTP 200 es estado candidato, no congelado.",
+        "security": [
+          {
+            "candidateBearer": []
+          }
+        ],
+        "x-auth-status": "PROPOSED/PENDING",
+        "requestBody": {
+          "required": true,
+          "description": "PROPOSED/PENDING — requiredness/media type son placeholders.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProfilePatch"
+              }
+            }
+          },
+          "x-contract-status": "PROPOSED/PENDING"
+        }
+      }
+    },
+    "/api/v1/me/account-deletion-requests": {
+      "post": {
+        "operationId": "requestAccountDeletion",
+        "summary": "Solicitar eliminación de cuenta",
+        "description": "PROPOSED/PENDING — No completar antes de confirmar revocación MQTT. Path, método, DTO, validación, respuesta y autorización de negocio requieren aprobación.",
+        "tags": [
+          "Perfil y cuenta"
+        ],
+        "parameters": [],
+        "responses": {
+          "202": {
+            "description": "PROPOSED/PENDING — estado/envelope y semántica pendientes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidateDataResponse"
+                }
+              }
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          },
+          "default": {
+            "description": "PROPOSED/PENDING — catálogo de error/estados HTTP pendiente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidateErrorResponse"
+                }
+              }
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          }
+        },
+        "x-contract-status": "PROPOSED/PENDING",
+        "x-traceability": "CU-12; RF-30, RF-34",
+        "x-candidate-recommendation": "HTTP 202 es estado candidato, no congelado.",
+        "security": [
+          {
+            "candidateBearer": []
+          }
+        ],
+        "x-auth-status": "PROPOSED/PENDING",
+        "requestBody": {
+          "required": true,
+          "description": "PROPOSED/PENDING — requiredness/media type son placeholders.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccountDeletionRequest"
+              }
+            }
+          },
+          "x-contract-status": "PROPOSED/PENDING"
+        }
+      }
+    },
+    "/api/v1/me/account-deletion-requests/current": {
+      "get": {
+        "operationId": "getCurrentAccountDeletion",
+        "summary": "Consultar eliminación en curso",
+        "description": "PROPOSED/PENDING — Acceso tras bloquear cuenta requiere decisión. Path, método, DTO, validación, respuesta y autorización de negocio requieren aprobación.",
+        "tags": [
+          "Perfil y cuenta"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "PROPOSED/PENDING — estado/envelope y semántica pendientes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidateDataResponse"
+                }
+              }
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          },
+          "default": {
+            "description": "PROPOSED/PENDING — catálogo de error/estados HTTP pendiente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidateErrorResponse"
+                }
+              }
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          }
+        },
+        "x-contract-status": "PROPOSED/PENDING",
+        "x-traceability": "CU-12; RF-30",
+        "x-candidate-recommendation": "HTTP 200 es estado candidato, no congelado.",
+        "security": [
+          {
+            "candidateBearer": []
+          }
+        ],
+        "x-auth-status": "PROPOSED/PENDING"
+      }
+    },
+    "/api/v1/nodes": {
+      "get": {
+        "operationId": "listNodes",
+        "summary": "Listar nodos propios",
+        "description": "PROPOSED/PENDING — Solo propiedad del usuario actual. Path, método, DTO, validación, respuesta y autorización de negocio requieren aprobación.",
+        "tags": [
+          "Nodos"
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "PROPOSED/PENDING — límite, máximo y default pendientes.",
+            "schema": {
+              "type": "integer",
+              "x-contract-status": "PROPOSED/PENDING"
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "description": "PROPOSED/PENDING — cursor opaco; orden/estabilidad pendientes.",
+            "schema": {
+              "type": "string",
+              "x-contract-status": "PROPOSED/PENDING"
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "PROPOSED/PENDING — estado/envelope y semántica pendientes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidatePageResponse"
+                }
+              }
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          },
+          "default": {
+            "description": "PROPOSED/PENDING — catálogo de error/estados HTTP pendiente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidateErrorResponse"
+                }
+              }
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          }
+        },
+        "x-contract-status": "PROPOSED/PENDING",
+        "x-traceability": "CU-02; RF-02, RF-03, RF-16, RF-20",
+        "x-candidate-recommendation": "HTTP 200 es estado candidato, no congelado.",
+        "security": [
+          {
+            "candidateBearer": []
+          }
+        ],
+        "x-auth-status": "PROPOSED/PENDING"
+      }
+    },
+    "/api/v1/nodes/{nodeId}": {
+      "get": {
+        "operationId": "getNode",
+        "summary": "Consultar nodo y estado conocido",
+        "description": "PROPOSED/PENDING — Última comunicación no prueba persistencia de eventos. Path, método, DTO, validación, respuesta y autorización de negocio requieren aprobación.",
+        "tags": [
+          "Nodos"
+        ],
+        "parameters": [
+          {
+            "name": "nodeId",
+            "in": "path",
+            "required": true,
+            "description": "PROPOSED/PENDING — formato/ámbito del ID pendiente.",
+            "schema": {
+              "type": "string",
+              "x-contract-status": "PROPOSED/PENDING"
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "PROPOSED/PENDING — estado/envelope y semántica pendientes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidateDataResponse"
+                }
+              }
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          },
+          "default": {
+            "description": "PROPOSED/PENDING — catálogo de error/estados HTTP pendiente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidateErrorResponse"
+                }
+              }
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          }
+        },
+        "x-contract-status": "PROPOSED/PENDING",
+        "x-traceability": "CU-02; RF-03, RF-16, RF-20",
+        "x-candidate-recommendation": "HTTP 200 es estado candidato, no congelado.",
+        "security": [
+          {
+            "candidateBearer": []
+          }
+        ],
+        "x-auth-status": "PROPOSED/PENDING"
+      }
+    },
+    "/api/v1/node-registrations": {
+      "post": {
+        "operationId": "startNodeRegistration",
+        "summary": "Iniciar registro/vinculación",
+        "description": "PROPOSED/PENDING — Aprovisionamiento, identidad y posesión bloquean el diseño. Path, método, DTO, validación, respuesta y autorización de negocio requieren aprobación.",
+        "tags": [
+          "Nodos"
+        ],
+        "parameters": [],
+        "responses": {
+          "202": {
+            "description": "PROPOSED/PENDING — estado/envelope y semántica pendientes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidateDataResponse"
+                }
+              }
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          },
+          "default": {
+            "description": "PROPOSED/PENDING — catálogo de error/estados HTTP pendiente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidateErrorResponse"
+                }
+              }
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          }
+        },
+        "x-contract-status": "PROPOSED/PENDING",
+        "x-traceability": "CU-02; RF-02, RF-16",
+        "x-candidate-recommendation": "HTTP 202 es estado candidato, no congelado.",
+        "security": [
+          {
+            "candidateBearer": []
+          }
+        ],
+        "x-auth-status": "PROPOSED/PENDING",
+        "requestBody": {
+          "required": true,
+          "description": "PROPOSED/PENDING — requiredness/media type son placeholders.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NodeRegistrationRequest"
+              }
+            }
+          },
+          "x-contract-status": "PROPOSED/PENDING"
+        }
+      }
+    },
+    "/api/v1/nodes/{nodeId}/vehicle-assignments": {
+      "post": {
+        "operationId": "startVehicleAssignment",
+        "summary": "Iniciar reasignación vehículo–nodo",
+        "description": "PROPOSED/PENDING — Transición asíncrona/barrera por definir. Path, método, DTO, validación, respuesta y autorización de negocio requieren aprobación.",
+        "tags": [
+          "Nodos y asignaciones"
+        ],
+        "parameters": [
+          {
+            "name": "nodeId",
+            "in": "path",
+            "required": true,
+            "description": "PROPOSED/PENDING — formato/ámbito del ID pendiente.",
+            "schema": {
+              "type": "string",
+              "x-contract-status": "PROPOSED/PENDING"
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "PROPOSED/PENDING — estado/envelope y semántica pendientes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidateDataResponse"
+                }
+              }
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          },
+          "default": {
+            "description": "PROPOSED/PENDING — catálogo de error/estados HTTP pendiente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidateErrorResponse"
+                }
+              }
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          }
+        },
+        "x-contract-status": "PROPOSED/PENDING",
+        "x-traceability": "CU-10; RF-17, RF-24",
+        "x-candidate-recommendation": "HTTP 202 es estado candidato, no congelado.",
+        "security": [
+          {
+            "candidateBearer": []
+          }
+        ],
+        "x-auth-status": "PROPOSED/PENDING",
+        "requestBody": {
+          "required": true,
+          "description": "PROPOSED/PENDING — requiredness/media type son placeholders.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VehicleAssignmentRequest"
+              }
+            }
+          },
+          "x-contract-status": "PROPOSED/PENDING"
+        }
+      }
+    },
+    "/api/v1/vehicle-assignment-transitions/{transitionId}": {
+      "get": {
+        "operationId": "getVehicleAssignmentTransition",
+        "summary": "Consultar transición de reasignación",
+        "description": "PROPOSED/PENDING — Solo aplica si se aprueba flujo asíncrono. Path, método, DTO, validación, respuesta y autorización de negocio requieren aprobación.",
+        "tags": [
+          "Nodos y asignaciones"
+        ],
+        "parameters": [
+          {
+            "name": "transitionId",
+            "in": "path",
+            "required": true,
+            "description": "PROPOSED/PENDING — formato/ámbito del ID pendiente.",
+            "schema": {
+              "type": "string",
+              "x-contract-status": "PROPOSED/PENDING"
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "PROPOSED/PENDING — estado/envelope y semántica pendientes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidateDataResponse"
+                }
+              }
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          },
+          "default": {
+            "description": "PROPOSED/PENDING — catálogo de error/estados HTTP pendiente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidateErrorResponse"
+                }
+              }
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          }
+        },
+        "x-contract-status": "PROPOSED/PENDING",
+        "x-traceability": "CU-10; RF-17",
+        "x-candidate-recommendation": "HTTP 200 es estado candidato, no congelado.",
+        "security": [
+          {
+            "candidateBearer": []
+          }
+        ],
+        "x-auth-status": "PROPOSED/PENDING"
+      }
+    },
+    "/api/v1/vehicles": {
+      "get": {
+        "operationId": "listVehicles",
+        "summary": "Listar vehículos propios",
+        "description": "PROPOSED/PENDING — Filtros/paginación pendientes. Path, método, DTO, validación, respuesta y autorización de negocio requieren aprobación.",
+        "tags": [
+          "Vehículos y catálogo"
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "PROPOSED/PENDING — límite, máximo y default pendientes.",
+            "schema": {
+              "type": "integer",
+              "x-contract-status": "PROPOSED/PENDING"
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "description": "PROPOSED/PENDING — cursor opaco; orden/estabilidad pendientes.",
+            "schema": {
+              "type": "string",
+              "x-contract-status": "PROPOSED/PENDING"
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "PROPOSED/PENDING — estado/envelope y semántica pendientes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidatePageResponse"
+                }
+              }
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          },
+          "default": {
+            "description": "PROPOSED/PENDING — catálogo de error/estados HTTP pendiente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidateErrorResponse"
+                }
+              }
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          }
+        },
+        "x-contract-status": "PROPOSED/PENDING",
+        "x-traceability": "CU-10; RF-24",
+        "x-candidate-recommendation": "HTTP 200 es estado candidato, no congelado.",
+        "security": [
+          {
+            "candidateBearer": []
+          }
+        ],
+        "x-auth-status": "PROPOSED/PENDING"
+      },
+      "post": {
+        "operationId": "createVehicle",
+        "summary": "Crear vehículo",
+        "description": "PROPOSED/PENDING — Alias/tipo y campos opcionales según ERS. Path, método, DTO, validación, respuesta y autorización de negocio requieren aprobación.",
+        "tags": [
+          "Vehículos y catálogo"
+        ],
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "PROPOSED/PENDING — estado/envelope y semántica pendientes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidateDataResponse"
+                }
+              }
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          },
+          "default": {
+            "description": "PROPOSED/PENDING — catálogo de error/estados HTTP pendiente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidateErrorResponse"
+                }
+              }
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          }
+        },
+        "x-contract-status": "PROPOSED/PENDING",
+        "x-traceability": "CU-10; RF-24, RF-25",
+        "x-candidate-recommendation": "HTTP 201 es estado candidato, no congelado.",
+        "security": [
+          {
+            "candidateBearer": []
+          }
+        ],
+        "x-auth-status": "PROPOSED/PENDING",
+        "requestBody": {
+          "required": true,
+          "description": "PROPOSED/PENDING — requiredness/media type son placeholders.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VehicleInput"
+              }
+            }
+          },
+          "x-contract-status": "PROPOSED/PENDING"
+        }
+      }
+    },
+    "/api/v1/vehicles/{vehicleId}": {
+      "get": {
+        "operationId": "getVehicle",
+        "summary": "Consultar vehículo",
+        "description": "PROPOSED/PENDING — Solo recurso propio. Path, método, DTO, validación, respuesta y autorización de negocio requieren aprobación.",
+        "tags": [
+          "Vehículos y catálogo"
+        ],
+        "parameters": [
+          {
+            "name": "vehicleId",
+            "in": "path",
+            "required": true,
+            "description": "PROPOSED/PENDING — formato/ámbito del ID pendiente.",
+            "schema": {
+              "type": "string",
+              "x-contract-status": "PROPOSED/PENDING"
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "PROPOSED/PENDING — estado/envelope y semántica pendientes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidateDataResponse"
+                }
+              }
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          },
+          "default": {
+            "description": "PROPOSED/PENDING — catálogo de error/estados HTTP pendiente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidateErrorResponse"
+                }
+              }
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          }
+        },
+        "x-contract-status": "PROPOSED/PENDING",
+        "x-traceability": "CU-10; RF-24",
+        "x-candidate-recommendation": "HTTP 200 es estado candidato, no congelado.",
+        "security": [
+          {
+            "candidateBearer": []
+          }
+        ],
+        "x-auth-status": "PROPOSED/PENDING"
+      },
+      "patch": {
+        "operationId": "updateVehicle",
+        "summary": "Editar vehículo",
+        "description": "PROPOSED/PENDING — Campos editables pendientes. Path, método, DTO, validación, respuesta y autorización de negocio requieren aprobación.",
+        "tags": [
+          "Vehículos y catálogo"
+        ],
+        "parameters": [
+          {
+            "name": "vehicleId",
+            "in": "path",
+            "required": true,
+            "description": "PROPOSED/PENDING — formato/ámbito del ID pendiente.",
+            "schema": {
+              "type": "string",
+              "x-contract-status": "PROPOSED/PENDING"
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "PROPOSED/PENDING — estado/envelope y semántica pendientes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidateDataResponse"
+                }
+              }
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          },
+          "default": {
+            "description": "PROPOSED/PENDING — catálogo de error/estados HTTP pendiente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidateErrorResponse"
+                }
+              }
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          }
+        },
+        "x-contract-status": "PROPOSED/PENDING",
+        "x-traceability": "CU-10; RF-24, RF-25",
+        "x-candidate-recommendation": "HTTP 200 es estado candidato, no congelado.",
+        "security": [
+          {
+            "candidateBearer": []
+          }
+        ],
+        "x-auth-status": "PROPOSED/PENDING",
+        "requestBody": {
+          "required": true,
+          "description": "PROPOSED/PENDING — requiredness/media type son placeholders.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VehiclePatch"
+              }
+            }
+          },
+          "x-contract-status": "PROPOSED/PENDING"
+        }
+      },
+      "delete": {
+        "operationId": "retireVehicle",
+        "summary": "Retirar vehículo",
+        "description": "PROPOSED/PENDING — Retiro lógico para preservar historial es propuesta. Path, método, DTO, validación, respuesta y autorización de negocio requieren aprobación.",
+        "tags": [
+          "Vehículos y catálogo"
+        ],
+        "parameters": [
+          {
+            "name": "vehicleId",
+            "in": "path",
+            "required": true,
+            "description": "PROPOSED/PENDING — formato/ámbito del ID pendiente.",
+            "schema": {
+              "type": "string",
+              "x-contract-status": "PROPOSED/PENDING"
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "PROPOSED/PENDING — no-body response candidate."
+          },
+          "default": {
+            "description": "PROPOSED/PENDING — catálogo de error/estados HTTP pendiente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidateErrorResponse"
+                }
+              }
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          }
+        },
+        "x-contract-status": "PROPOSED/PENDING",
+        "x-traceability": "CU-10; RF-17, RF-24",
+        "x-candidate-recommendation": "HTTP 204 es estado candidato, no congelado.",
+        "security": [
+          {
+            "candidateBearer": []
+          }
+        ],
+        "x-auth-status": "PROPOSED/PENDING"
+      }
+    },
+    "/api/v1/vehicle-brands": {
+      "get": {
+        "operationId": "listVehicleBrands",
+        "summary": "Consultar marcas",
+        "description": "PROPOSED/PENDING — Búsqueda y escritura de catálogo pendientes. Path, método, DTO, validación, respuesta y autorización de negocio requieren aprobación.",
+        "tags": [
+          "Vehículos y catálogo"
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "PROPOSED/PENDING — límite, máximo y default pendientes.",
+            "schema": {
+              "type": "integer",
+              "x-contract-status": "PROPOSED/PENDING"
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "description": "PROPOSED/PENDING — cursor opaco; orden/estabilidad pendientes.",
+            "schema": {
+              "type": "string",
+              "x-contract-status": "PROPOSED/PENDING"
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "PROPOSED/PENDING — estado/envelope y semántica pendientes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidatePageResponse"
+                }
+              }
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          },
+          "default": {
+            "description": "PROPOSED/PENDING — catálogo de error/estados HTTP pendiente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidateErrorResponse"
+                }
+              }
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          }
+        },
+        "x-contract-status": "PROPOSED/PENDING",
+        "x-traceability": "CU-10; RF-25",
+        "x-candidate-recommendation": "HTTP 200 es estado candidato, no congelado.",
+        "security": [
+          {
+            "candidateBearer": []
+          }
+        ],
+        "x-auth-status": "PROPOSED/PENDING"
+      },
+      "post": {
+        "operationId": "createVehicleBrand",
+        "summary": "Crear marca",
+        "description": "PROPOSED/PENDING — Duplicados/permisos pendientes. Path, método, DTO, validación, respuesta y autorización de negocio requieren aprobación.",
+        "tags": [
+          "Vehículos y catálogo"
+        ],
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "PROPOSED/PENDING — estado/envelope y semántica pendientes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidateDataResponse"
+                }
+              }
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          },
+          "default": {
+            "description": "PROPOSED/PENDING — catálogo de error/estados HTTP pendiente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidateErrorResponse"
+                }
+              }
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          }
+        },
+        "x-contract-status": "PROPOSED/PENDING",
+        "x-traceability": "CU-10; RF-25",
+        "x-candidate-recommendation": "HTTP 201 es estado candidato, no congelado.",
+        "security": [
+          {
+            "candidateBearer": []
+          }
+        ],
+        "x-auth-status": "PROPOSED/PENDING",
+        "requestBody": {
+          "required": true,
+          "description": "PROPOSED/PENDING — requiredness/media type son placeholders.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BrandInput"
+              }
+            }
+          },
+          "x-contract-status": "PROPOSED/PENDING"
+        }
+      }
+    },
+    "/api/v1/vehicle-brands/{brandId}/models": {
+      "get": {
+        "operationId": "listVehicleModels",
+        "summary": "Consultar modelos de marca",
+        "description": "PROPOSED/PENDING — Búsqueda pendiente. Path, método, DTO, validación, respuesta y autorización de negocio requieren aprobación.",
+        "tags": [
+          "Vehículos y catálogo"
+        ],
+        "parameters": [
+          {
+            "name": "brandId",
+            "in": "path",
+            "required": true,
+            "description": "PROPOSED/PENDING — formato/ámbito del ID pendiente.",
+            "schema": {
+              "type": "string",
+              "x-contract-status": "PROPOSED/PENDING"
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "PROPOSED/PENDING — límite, máximo y default pendientes.",
+            "schema": {
+              "type": "integer",
+              "x-contract-status": "PROPOSED/PENDING"
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "description": "PROPOSED/PENDING — cursor opaco; orden/estabilidad pendientes.",
+            "schema": {
+              "type": "string",
+              "x-contract-status": "PROPOSED/PENDING"
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "PROPOSED/PENDING — estado/envelope y semántica pendientes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidatePageResponse"
+                }
+              }
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          },
+          "default": {
+            "description": "PROPOSED/PENDING — catálogo de error/estados HTTP pendiente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidateErrorResponse"
+                }
+              }
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          }
+        },
+        "x-contract-status": "PROPOSED/PENDING",
+        "x-traceability": "CU-10; RF-25",
+        "x-candidate-recommendation": "HTTP 200 es estado candidato, no congelado.",
+        "security": [
+          {
+            "candidateBearer": []
+          }
+        ],
+        "x-auth-status": "PROPOSED/PENDING"
+      },
+      "post": {
+        "operationId": "createVehicleModel",
+        "summary": "Crear modelo de marca",
+        "description": "PROPOSED/PENDING — Relación marca-modelo/duplicados pendientes. Path, método, DTO, validación, respuesta y autorización de negocio requieren aprobación.",
+        "tags": [
+          "Vehículos y catálogo"
+        ],
+        "parameters": [
+          {
+            "name": "brandId",
+            "in": "path",
+            "required": true,
+            "description": "PROPOSED/PENDING — formato/ámbito del ID pendiente.",
+            "schema": {
+              "type": "string",
+              "x-contract-status": "PROPOSED/PENDING"
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "PROPOSED/PENDING — estado/envelope y semántica pendientes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidateDataResponse"
+                }
+              }
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          },
+          "default": {
+            "description": "PROPOSED/PENDING — catálogo de error/estados HTTP pendiente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidateErrorResponse"
+                }
+              }
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          }
+        },
+        "x-contract-status": "PROPOSED/PENDING",
+        "x-traceability": "CU-10; RF-25",
+        "x-candidate-recommendation": "HTTP 201 es estado candidato, no congelado.",
+        "security": [
+          {
+            "candidateBearer": []
+          }
+        ],
+        "x-auth-status": "PROPOSED/PENDING",
+        "requestBody": {
+          "required": true,
+          "description": "PROPOSED/PENDING — requiredness/media type son placeholders.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModelInput"
+              }
+            }
+          },
+          "x-contract-status": "PROPOSED/PENDING"
+        }
+      }
+    },
+    "/api/v1/vehicles/{vehicleId}/photos": {
+      "get": {
+        "operationId": "listVehiclePhotos",
+        "summary": "Listar fotos privadas del vehículo",
+        "description": "PROPOSED/PENDING — No se propone URL pública abierta. Path, método, DTO, validación, respuesta y autorización de negocio requieren aprobación.",
+        "tags": [
+          "Fotos"
+        ],
+        "parameters": [
+          {
+            "name": "vehicleId",
+            "in": "path",
+            "required": true,
+            "description": "PROPOSED/PENDING — formato/ámbito del ID pendiente.",
+            "schema": {
+              "type": "string",
+              "x-contract-status": "PROPOSED/PENDING"
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "PROPOSED/PENDING — límite, máximo y default pendientes.",
+            "schema": {
+              "type": "integer",
+              "x-contract-status": "PROPOSED/PENDING"
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "description": "PROPOSED/PENDING — cursor opaco; orden/estabilidad pendientes.",
+            "schema": {
+              "type": "string",
+              "x-contract-status": "PROPOSED/PENDING"
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "PROPOSED/PENDING — estado/envelope y semántica pendientes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidatePageResponse"
+                }
+              }
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          },
+          "default": {
+            "description": "PROPOSED/PENDING — catálogo de error/estados HTTP pendiente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidateErrorResponse"
+                }
+              }
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          }
+        },
+        "x-contract-status": "PROPOSED/PENDING",
+        "x-traceability": "CU-10; RF-26, RNF-05",
+        "x-candidate-recommendation": "HTTP 200 es estado candidato, no congelado.",
+        "security": [
+          {
+            "candidateBearer": []
+          }
+        ],
+        "x-auth-status": "PROPOSED/PENDING"
+      },
+      "post": {
+        "operationId": "addVehiclePhoto",
+        "summary": "Añadir foto al vehículo",
+        "description": "PROPOSED/PENDING — Upload mediado vs URL temporal pendiente; JPEG/PNG, hasta 10 fotos y 10 MB/foto documentados. Path, método, DTO, validación, respuesta y autorización de negocio requieren aprobación.",
+        "tags": [
+          "Fotos"
+        ],
+        "parameters": [
+          {
+            "name": "vehicleId",
+            "in": "path",
+            "required": true,
+            "description": "PROPOSED/PENDING — formato/ámbito del ID pendiente.",
+            "schema": {
+              "type": "string",
+              "x-contract-status": "PROPOSED/PENDING"
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "PROPOSED/PENDING — estado/envelope y semántica pendientes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidateDataResponse"
+                }
+              }
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          },
+          "default": {
+            "description": "PROPOSED/PENDING — catálogo de error/estados HTTP pendiente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidateErrorResponse"
+                }
+              }
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          }
+        },
+        "x-contract-status": "PROPOSED/PENDING",
+        "x-traceability": "CU-10; RF-26, RNF-05",
+        "x-candidate-recommendation": "HTTP 201 es estado candidato, no congelado.",
+        "security": [
+          {
+            "candidateBearer": []
+          }
+        ],
+        "x-auth-status": "PROPOSED/PENDING",
+        "requestBody": {
+          "required": true,
+          "description": "PROPOSED/PENDING — requiredness/media type son placeholders.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PhotoUploadRequest"
+              }
+            }
+          },
+          "x-contract-status": "PROPOSED/PENDING"
+        }
+      }
+    },
+    "/api/v1/vehicles/{vehicleId}/photos/{photoId}/primary": {
+      "put": {
+        "operationId": "setVehiclePhotoPrimary",
+        "summary": "Elegir foto principal",
+        "description": "PROPOSED/PENDING — Concurrencia pendiente. Path, método, DTO, validación, respuesta y autorización de negocio requieren aprobación.",
+        "tags": [
+          "Fotos"
+        ],
+        "parameters": [
+          {
+            "name": "vehicleId",
+            "in": "path",
+            "required": true,
+            "description": "PROPOSED/PENDING — formato/ámbito del ID pendiente.",
+            "schema": {
+              "type": "string",
+              "x-contract-status": "PROPOSED/PENDING"
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          },
+          {
+            "name": "photoId",
+            "in": "path",
+            "required": true,
+            "description": "PROPOSED/PENDING — formato/ámbito del ID pendiente.",
+            "schema": {
+              "type": "string",
+              "x-contract-status": "PROPOSED/PENDING"
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "PROPOSED/PENDING — estado/envelope y semántica pendientes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidateDataResponse"
+                }
+              }
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          },
+          "default": {
+            "description": "PROPOSED/PENDING — catálogo de error/estados HTTP pendiente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidateErrorResponse"
+                }
+              }
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          }
+        },
+        "x-contract-status": "PROPOSED/PENDING",
+        "x-traceability": "CU-10; RF-26",
+        "x-candidate-recommendation": "HTTP 200 es estado candidato, no congelado.",
+        "security": [
+          {
+            "candidateBearer": []
+          }
+        ],
+        "x-auth-status": "PROPOSED/PENDING"
+      }
+    },
+    "/api/v1/vehicles/{vehicleId}/photos/{photoId}": {
+      "delete": {
+        "operationId": "deleteVehiclePhoto",
+        "summary": "Eliminar foto",
+        "description": "PROPOSED/PENDING — Promover la más antigua si era principal; transacción por confirmar. Path, método, DTO, validación, respuesta y autorización de negocio requieren aprobación.",
+        "tags": [
+          "Fotos"
+        ],
+        "parameters": [
+          {
+            "name": "vehicleId",
+            "in": "path",
+            "required": true,
+            "description": "PROPOSED/PENDING — formato/ámbito del ID pendiente.",
+            "schema": {
+              "type": "string",
+              "x-contract-status": "PROPOSED/PENDING"
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          },
+          {
+            "name": "photoId",
+            "in": "path",
+            "required": true,
+            "description": "PROPOSED/PENDING — formato/ámbito del ID pendiente.",
+            "schema": {
+              "type": "string",
+              "x-contract-status": "PROPOSED/PENDING"
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "PROPOSED/PENDING — no-body response candidate."
+          },
+          "default": {
+            "description": "PROPOSED/PENDING — catálogo de error/estados HTTP pendiente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidateErrorResponse"
+                }
+              }
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          }
+        },
+        "x-contract-status": "PROPOSED/PENDING",
+        "x-traceability": "CU-10; RF-26",
+        "x-candidate-recommendation": "HTTP 204 es estado candidato, no congelado.",
+        "security": [
+          {
+            "candidateBearer": []
+          }
+        ],
+        "x-auth-status": "PROPOSED/PENDING"
+      }
+    },
+    "/api/v1/emergency-contacts": {
+      "get": {
+        "operationId": "listEmergencyContacts",
+        "summary": "Listar contactos propios",
+        "description": "PROPOSED/PENDING — No exponer contactos ajenos. Path, método, DTO, validación, respuesta y autorización de negocio requieren aprobación.",
+        "tags": [
+          "Contactos"
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "PROPOSED/PENDING — límite, máximo y default pendientes.",
+            "schema": {
+              "type": "integer",
+              "x-contract-status": "PROPOSED/PENDING"
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "description": "PROPOSED/PENDING — cursor opaco; orden/estabilidad pendientes.",
+            "schema": {
+              "type": "string",
+              "x-contract-status": "PROPOSED/PENDING"
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "PROPOSED/PENDING — estado/envelope y semántica pendientes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidatePageResponse"
+                }
+              }
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          },
+          "default": {
+            "description": "PROPOSED/PENDING — catálogo de error/estados HTTP pendiente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidateErrorResponse"
+                }
+              }
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          }
+        },
+        "x-contract-status": "PROPOSED/PENDING",
+        "x-traceability": "CU-03; RF-04, RF-32",
+        "x-candidate-recommendation": "HTTP 200 es estado candidato, no congelado.",
+        "security": [
+          {
+            "candidateBearer": []
+          }
+        ],
+        "x-auth-status": "PROPOSED/PENDING"
+      },
+      "post": {
+        "operationId": "createEmergencyContact",
+        "summary": "Crear contacto",
+        "description": "PROPOSED/PENDING — Obligatorios/validación/duplicados pendientes. Path, método, DTO, validación, respuesta y autorización de negocio requieren aprobación.",
+        "tags": [
+          "Contactos"
+        ],
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "PROPOSED/PENDING — estado/envelope y semántica pendientes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidateDataResponse"
+                }
+              }
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          },
+          "default": {
+            "description": "PROPOSED/PENDING — catálogo de error/estados HTTP pendiente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidateErrorResponse"
+                }
+              }
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          }
+        },
+        "x-contract-status": "PROPOSED/PENDING",
+        "x-traceability": "CU-03; RF-04, RF-32",
+        "x-candidate-recommendation": "HTTP 201 es estado candidato, no congelado.",
+        "security": [
+          {
+            "candidateBearer": []
+          }
+        ],
+        "x-auth-status": "PROPOSED/PENDING",
+        "requestBody": {
+          "required": true,
+          "description": "PROPOSED/PENDING — requiredness/media type son placeholders.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContactInput"
+              }
+            }
+          },
+          "x-contract-status": "PROPOSED/PENDING"
+        }
+      }
+    },
+    "/api/v1/emergency-contacts/{contactId}": {
+      "get": {
+        "operationId": "getEmergencyContact",
+        "summary": "Consultar contacto",
+        "description": "PROPOSED/PENDING — Solo contacto propio. Path, método, DTO, validación, respuesta y autorización de negocio requieren aprobación.",
+        "tags": [
+          "Contactos"
+        ],
+        "parameters": [
+          {
+            "name": "contactId",
+            "in": "path",
+            "required": true,
+            "description": "PROPOSED/PENDING — formato/ámbito del ID pendiente.",
+            "schema": {
+              "type": "string",
+              "x-contract-status": "PROPOSED/PENDING"
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "PROPOSED/PENDING — estado/envelope y semántica pendientes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidateDataResponse"
+                }
+              }
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          },
+          "default": {
+            "description": "PROPOSED/PENDING — catálogo de error/estados HTTP pendiente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidateErrorResponse"
+                }
+              }
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          }
+        },
+        "x-contract-status": "PROPOSED/PENDING",
+        "x-traceability": "CU-03; RF-28, RF-32",
+        "x-candidate-recommendation": "HTTP 200 es estado candidato, no congelado.",
+        "security": [
+          {
+            "candidateBearer": []
+          }
+        ],
+        "x-auth-status": "PROPOSED/PENDING"
+      },
+      "patch": {
+        "operationId": "updateEmergencyContact",
+        "summary": "Editar contacto",
+        "description": "PROPOSED/PENDING — PII en intentos anteriores y sincronización pendientes. Path, método, DTO, validación, respuesta y autorización de negocio requieren aprobación.",
+        "tags": [
+          "Contactos"
+        ],
+        "parameters": [
+          {
+            "name": "contactId",
+            "in": "path",
+            "required": true,
+            "description": "PROPOSED/PENDING — formato/ámbito del ID pendiente.",
+            "schema": {
+              "type": "string",
+              "x-contract-status": "PROPOSED/PENDING"
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "PROPOSED/PENDING — estado/envelope y semántica pendientes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidateDataResponse"
+                }
+              }
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          },
+          "default": {
+            "description": "PROPOSED/PENDING — catálogo de error/estados HTTP pendiente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidateErrorResponse"
+                }
+              }
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          }
+        },
+        "x-contract-status": "PROPOSED/PENDING",
+        "x-traceability": "CU-03; RF-28, RF-32",
+        "x-candidate-recommendation": "HTTP 200 es estado candidato, no congelado.",
+        "security": [
+          {
+            "candidateBearer": []
+          }
+        ],
+        "x-auth-status": "PROPOSED/PENDING",
+        "requestBody": {
+          "required": true,
+          "description": "PROPOSED/PENDING — requiredness/media type son placeholders.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContactPatch"
+              }
+            }
+          },
+          "x-contract-status": "PROPOSED/PENDING"
+        }
+      },
+      "delete": {
+        "operationId": "deleteEmergencyContact",
+        "summary": "Eliminar contacto",
+        "description": "PROPOSED/PENDING — Intentos previos sin PII; sync puede quedar pendiente. Path, método, DTO, validación, respuesta y autorización de negocio requieren aprobación.",
+        "tags": [
+          "Contactos"
+        ],
+        "parameters": [
+          {
+            "name": "contactId",
+            "in": "path",
+            "required": true,
+            "description": "PROPOSED/PENDING — formato/ámbito del ID pendiente.",
+            "schema": {
+              "type": "string",
+              "x-contract-status": "PROPOSED/PENDING"
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "PROPOSED/PENDING — no-body response candidate."
+          },
+          "default": {
+            "description": "PROPOSED/PENDING — catálogo de error/estados HTTP pendiente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidateErrorResponse"
+                }
+              }
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          }
+        },
+        "x-contract-status": "PROPOSED/PENDING",
+        "x-traceability": "CU-03; RF-28, RF-32",
+        "x-candidate-recommendation": "HTTP 204 es estado candidato, no congelado.",
+        "security": [
+          {
+            "candidateBearer": []
+          }
+        ],
+        "x-auth-status": "PROPOSED/PENDING"
+      }
+    },
+    "/api/v1/nodes/{nodeId}/emergency-contacts": {
+      "get": {
+        "operationId": "listNodeEmergencyContacts",
+        "summary": "Consultar contactos asignados a nodo",
+        "description": "PROPOSED/PENDING — Revisión y estado deseado/aplicado sujetos al protocolo. Path, método, DTO, validación, respuesta y autorización de negocio requieren aprobación.",
+        "tags": [
+          "Contactos"
+        ],
+        "parameters": [
+          {
+            "name": "nodeId",
+            "in": "path",
+            "required": true,
+            "description": "PROPOSED/PENDING — formato/ámbito del ID pendiente.",
+            "schema": {
+              "type": "string",
+              "x-contract-status": "PROPOSED/PENDING"
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "PROPOSED/PENDING — límite, máximo y default pendientes.",
+            "schema": {
+              "type": "integer",
+              "x-contract-status": "PROPOSED/PENDING"
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "description": "PROPOSED/PENDING — cursor opaco; orden/estabilidad pendientes.",
+            "schema": {
+              "type": "string",
+              "x-contract-status": "PROPOSED/PENDING"
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "PROPOSED/PENDING — estado/envelope y semántica pendientes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidatePageResponse"
+                }
+              }
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          },
+          "default": {
+            "description": "PROPOSED/PENDING — catálogo de error/estados HTTP pendiente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidateErrorResponse"
+                }
+              }
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          }
+        },
+        "x-contract-status": "PROPOSED/PENDING",
+        "x-traceability": "CU-03; RF-04, RF-29",
+        "x-candidate-recommendation": "HTTP 200 es estado candidato, no congelado.",
+        "security": [
+          {
+            "candidateBearer": []
+          }
+        ],
+        "x-auth-status": "PROPOSED/PENDING"
+      },
+      "put": {
+        "operationId": "replaceNodeEmergencyContacts",
+        "summary": "Reemplazar selección de contactos",
+        "description": "PROPOSED/PENDING — Aceptación REST no implica aplicación por nodo offline. Path, método, DTO, validación, respuesta y autorización de negocio requieren aprobación.",
+        "tags": [
+          "Contactos"
+        ],
+        "parameters": [
+          {
+            "name": "nodeId",
+            "in": "path",
+            "required": true,
+            "description": "PROPOSED/PENDING — formato/ámbito del ID pendiente.",
+            "schema": {
+              "type": "string",
+              "x-contract-status": "PROPOSED/PENDING"
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "PROPOSED/PENDING — estado/envelope y semántica pendientes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidateDataResponse"
+                }
+              }
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          },
+          "default": {
+            "description": "PROPOSED/PENDING — catálogo de error/estados HTTP pendiente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidateErrorResponse"
+                }
+              }
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          }
+        },
+        "x-contract-status": "PROPOSED/PENDING",
+        "x-traceability": "CU-03; RF-04, RF-29",
+        "x-candidate-recommendation": "HTTP 202 es estado candidato, no congelado.",
+        "security": [
+          {
+            "candidateBearer": []
+          }
+        ],
+        "x-auth-status": "PROPOSED/PENDING",
+        "requestBody": {
+          "required": true,
+          "description": "PROPOSED/PENDING — requiredness/media type son placeholders.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NodeContactSelectionRequest"
+              }
+            }
+          },
+          "x-contract-status": "PROPOSED/PENDING"
+        }
+      }
+    },
+    "/api/v1/nodes/{nodeId}/contact-synchronization": {
+      "get": {
+        "operationId": "getContactSynchronization",
+        "summary": "Consultar sincronización de contactos",
+        "description": "PROPOSED/PENDING — Estado/revisión/horas pendientes. Path, método, DTO, validación, respuesta y autorización de negocio requieren aprobación.",
+        "tags": [
+          "Contactos"
+        ],
+        "parameters": [
+          {
+            "name": "nodeId",
+            "in": "path",
+            "required": true,
+            "description": "PROPOSED/PENDING — formato/ámbito del ID pendiente.",
+            "schema": {
+              "type": "string",
+              "x-contract-status": "PROPOSED/PENDING"
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "PROPOSED/PENDING — estado/envelope y semántica pendientes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidateDataResponse"
+                }
+              }
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          },
+          "default": {
+            "description": "PROPOSED/PENDING — catálogo de error/estados HTTP pendiente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidateErrorResponse"
+                }
+              }
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          }
+        },
+        "x-contract-status": "PROPOSED/PENDING",
+        "x-traceability": "CU-03; RF-29",
+        "x-candidate-recommendation": "HTTP 200 es estado candidato, no congelado.",
+        "security": [
+          {
+            "candidateBearer": []
+          }
+        ],
+        "x-auth-status": "PROPOSED/PENDING"
+      }
+    },
+    "/api/v1/nodes/{nodeId}/events": {
+      "get": {
+        "operationId": "listNodeEvents",
+        "summary": "Consultar historial del nodo",
+        "description": "PROPOSED/PENDING — Sin TTL; orden, filtros y paginación pendientes. Path, método, DTO, validación, respuesta y autorización de negocio requieren aprobación.",
+        "tags": [
+          "Eventos y avisos"
+        ],
+        "parameters": [
+          {
+            "name": "nodeId",
+            "in": "path",
+            "required": true,
+            "description": "PROPOSED/PENDING — formato/ámbito del ID pendiente.",
+            "schema": {
+              "type": "string",
+              "x-contract-status": "PROPOSED/PENDING"
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "PROPOSED/PENDING — límite, máximo y default pendientes.",
+            "schema": {
+              "type": "integer",
+              "x-contract-status": "PROPOSED/PENDING"
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "description": "PROPOSED/PENDING — cursor opaco; orden/estabilidad pendientes.",
+            "schema": {
+              "type": "string",
+              "x-contract-status": "PROPOSED/PENDING"
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "PROPOSED/PENDING — estado/envelope y semántica pendientes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidatePageResponse"
+                }
+              }
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          },
+          "default": {
+            "description": "PROPOSED/PENDING — catálogo de error/estados HTTP pendiente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidateErrorResponse"
+                }
+              }
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          }
+        },
+        "x-contract-status": "PROPOSED/PENDING",
+        "x-traceability": "CU-08; RF-13, RF-22",
+        "x-candidate-recommendation": "HTTP 200 es estado candidato, no congelado.",
+        "security": [
+          {
+            "candidateBearer": []
+          }
+        ],
+        "x-auth-status": "PROPOSED/PENDING"
+      }
+    },
+    "/api/v1/events/{eventId}": {
+      "get": {
+        "operationId": "getEvent",
+        "summary": "Consultar detalle de evento",
+        "description": "PROPOSED/PENDING — No inventar hora, ubicación ni vehículo. Path, método, DTO, validación, respuesta y autorización de negocio requieren aprobación.",
+        "tags": [
+          "Eventos y avisos"
+        ],
+        "parameters": [
+          {
+            "name": "eventId",
+            "in": "path",
+            "required": true,
+            "description": "PROPOSED/PENDING — formato/ámbito del ID pendiente.",
+            "schema": {
+              "type": "string",
+              "x-contract-status": "PROPOSED/PENDING"
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "PROPOSED/PENDING — estado/envelope y semántica pendientes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidateDataResponse"
+                }
+              }
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          },
+          "default": {
+            "description": "PROPOSED/PENDING — catálogo de error/estados HTTP pendiente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidateErrorResponse"
+                }
+              }
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          }
+        },
+        "x-contract-status": "PROPOSED/PENDING",
+        "x-traceability": "CU-08; RF-13, RF-22",
+        "x-candidate-recommendation": "HTTP 200 es estado candidato, no congelado.",
+        "security": [
+          {
+            "candidateBearer": []
+          }
+        ],
+        "x-auth-status": "PROPOSED/PENDING"
+      },
+      "delete": {
+        "operationId": "deleteEvent",
+        "summary": "Borrar evento propio",
+        "description": "PROPOSED/PENDING — Borrar intentos y conservar marcador anti-reenvío; ámbito/retirada pendientes. Path, método, DTO, validación, respuesta y autorización de negocio requieren aprobación.",
+        "tags": [
+          "Eventos y avisos"
+        ],
+        "parameters": [
+          {
+            "name": "eventId",
+            "in": "path",
+            "required": true,
+            "description": "PROPOSED/PENDING — formato/ámbito del ID pendiente.",
+            "schema": {
+              "type": "string",
+              "x-contract-status": "PROPOSED/PENDING"
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "PROPOSED/PENDING — no-body response candidate."
+          },
+          "default": {
+            "description": "PROPOSED/PENDING — catálogo de error/estados HTTP pendiente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidateErrorResponse"
+                }
+              }
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          }
+        },
+        "x-contract-status": "PROPOSED/PENDING",
+        "x-traceability": "CU-11; RF-27",
+        "x-candidate-recommendation": "HTTP 204 es estado candidato, no congelado.",
+        "security": [
+          {
+            "candidateBearer": []
+          }
+        ],
+        "x-auth-status": "PROPOSED/PENDING"
+      }
+    },
+    "/api/v1/events/{eventId}/notification-attempts": {
+      "get": {
+        "operationId": "listNotificationAttempts",
+        "summary": "Consultar intentos de aviso",
+        "description": "PROPOSED/PENDING — Resultado conocido; no filtrar PII borrada. Path, método, DTO, validación, respuesta y autorización de negocio requieren aprobación.",
+        "tags": [
+          "Eventos y avisos"
+        ],
+        "parameters": [
+          {
+            "name": "eventId",
+            "in": "path",
+            "required": true,
+            "description": "PROPOSED/PENDING — formato/ámbito del ID pendiente.",
+            "schema": {
+              "type": "string",
+              "x-contract-status": "PROPOSED/PENDING"
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "PROPOSED/PENDING — límite, máximo y default pendientes.",
+            "schema": {
+              "type": "integer",
+              "x-contract-status": "PROPOSED/PENDING"
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "description": "PROPOSED/PENDING — cursor opaco; orden/estabilidad pendientes.",
+            "schema": {
+              "type": "string",
+              "x-contract-status": "PROPOSED/PENDING"
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "PROPOSED/PENDING — estado/envelope y semántica pendientes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidatePageResponse"
+                }
+              }
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          },
+          "default": {
+            "description": "PROPOSED/PENDING — catálogo de error/estados HTTP pendiente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidateErrorResponse"
+                }
+              }
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          }
+        },
+        "x-contract-status": "PROPOSED/PENDING",
+        "x-traceability": "CU-07, CU-08; RF-12, RF-31",
+        "x-candidate-recommendation": "HTTP 200 es estado candidato, no congelado.",
+        "security": [
+          {
+            "candidateBearer": []
+          }
+        ],
+        "x-auth-status": "PROPOSED/PENDING"
+      }
+    },
+    "/api/v1/nodes/{nodeId}/location-requests": {
+      "post": {
+        "operationId": "requestLocation",
+        "summary": "Solicitar ubicación",
+        "description": "PROPOSED/PENDING — Registrar/correlacionar MQTT; timeout/offline/tardía pendientes. Path, método, DTO, validación, respuesta y autorización de negocio requieren aprobación.",
+        "tags": [
+          "Ubicación"
+        ],
+        "parameters": [
+          {
+            "name": "nodeId",
+            "in": "path",
+            "required": true,
+            "description": "PROPOSED/PENDING — formato/ámbito del ID pendiente.",
+            "schema": {
+              "type": "string",
+              "x-contract-status": "PROPOSED/PENDING"
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "PROPOSED/PENDING — estado/envelope y semántica pendientes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidateDataResponse"
+                }
+              }
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          },
+          "default": {
+            "description": "PROPOSED/PENDING — catálogo de error/estados HTTP pendiente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidateErrorResponse"
+                }
+              }
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          }
+        },
+        "x-contract-status": "PROPOSED/PENDING",
+        "x-traceability": "CU-04; RF-05, RF-06, RF-21",
+        "x-candidate-recommendation": "HTTP 202 es estado candidato, no congelado.",
+        "security": [
+          {
+            "candidateBearer": []
+          }
+        ],
+        "x-auth-status": "PROPOSED/PENDING",
+        "requestBody": {
+          "required": true,
+          "description": "PROPOSED/PENDING — requiredness/media type son placeholders.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CandidateRequest"
+              }
+            }
+          },
+          "x-contract-status": "PROPOSED/PENDING"
+        }
+      },
+      "get": {
+        "operationId": "listLocationRequests",
+        "summary": "Listar solicitudes de ubicación",
+        "description": "PROPOSED/PENDING — Sin TTL; orden y paginación pendientes. Path, método, DTO, validación, respuesta y autorización de negocio requieren aprobación.",
+        "tags": [
+          "Ubicación"
+        ],
+        "parameters": [
+          {
+            "name": "nodeId",
+            "in": "path",
+            "required": true,
+            "description": "PROPOSED/PENDING — formato/ámbito del ID pendiente.",
+            "schema": {
+              "type": "string",
+              "x-contract-status": "PROPOSED/PENDING"
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "PROPOSED/PENDING — límite, máximo y default pendientes.",
+            "schema": {
+              "type": "integer",
+              "x-contract-status": "PROPOSED/PENDING"
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "description": "PROPOSED/PENDING — cursor opaco; orden/estabilidad pendientes.",
+            "schema": {
+              "type": "string",
+              "x-contract-status": "PROPOSED/PENDING"
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "PROPOSED/PENDING — estado/envelope y semántica pendientes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidatePageResponse"
+                }
+              }
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          },
+          "default": {
+            "description": "PROPOSED/PENDING — catálogo de error/estados HTTP pendiente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidateErrorResponse"
+                }
+              }
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          }
+        },
+        "x-contract-status": "PROPOSED/PENDING",
+        "x-traceability": "CU-04, CU-11; RF-21, RF-33",
+        "x-candidate-recommendation": "HTTP 200 es estado candidato, no congelado.",
+        "security": [
+          {
+            "candidateBearer": []
+          }
+        ],
+        "x-auth-status": "PROPOSED/PENDING"
+      }
+    },
+    "/api/v1/location-requests/{requestId}": {
+      "get": {
+        "operationId": "getLocationRequest",
+        "summary": "Consultar solicitud y respuesta",
+        "description": "PROPOSED/PENDING — Estado, antigüedad y respuesta tardía pendientes. Path, método, DTO, validación, respuesta y autorización de negocio requieren aprobación.",
+        "tags": [
+          "Ubicación"
+        ],
+        "parameters": [
+          {
+            "name": "requestId",
+            "in": "path",
+            "required": true,
+            "description": "PROPOSED/PENDING — formato/ámbito del ID pendiente.",
+            "schema": {
+              "type": "string",
+              "x-contract-status": "PROPOSED/PENDING"
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "PROPOSED/PENDING — estado/envelope y semántica pendientes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidateDataResponse"
+                }
+              }
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          },
+          "default": {
+            "description": "PROPOSED/PENDING — catálogo de error/estados HTTP pendiente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidateErrorResponse"
+                }
+              }
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          }
+        },
+        "x-contract-status": "PROPOSED/PENDING",
+        "x-traceability": "CU-04; RF-05, RF-06, RF-21",
+        "x-candidate-recommendation": "HTTP 200 es estado candidato, no congelado.",
+        "security": [
+          {
+            "candidateBearer": []
+          }
+        ],
+        "x-auth-status": "PROPOSED/PENDING"
+      },
+      "delete": {
+        "operationId": "deleteLocationRequest",
+        "summary": "Borrar solicitud de ubicación",
+        "description": "PROPOSED/PENDING — Respuesta tardía posterior requiere decisión. Path, método, DTO, validación, respuesta y autorización de negocio requieren aprobación.",
+        "tags": [
+          "Ubicación"
+        ],
+        "parameters": [
+          {
+            "name": "requestId",
+            "in": "path",
+            "required": true,
+            "description": "PROPOSED/PENDING — formato/ámbito del ID pendiente.",
+            "schema": {
+              "type": "string",
+              "x-contract-status": "PROPOSED/PENDING"
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "PROPOSED/PENDING — no-body response candidate."
+          },
+          "default": {
+            "description": "PROPOSED/PENDING — catálogo de error/estados HTTP pendiente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidateErrorResponse"
+                }
+              }
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          }
+        },
+        "x-contract-status": "PROPOSED/PENDING",
+        "x-traceability": "CU-11; RF-21, RF-33",
+        "x-candidate-recommendation": "HTTP 204 es estado candidato, no congelado.",
+        "security": [
+          {
+            "candidateBearer": []
+          }
+        ],
+        "x-auth-status": "PROPOSED/PENDING"
+      }
+    },
+    "/api/v1/health": {
+      "get": {
+        "operationId": "getHealth",
+        "summary": "Consultar salud del scaffold",
+        "description": "PROPOSED/PENDING — Única ruta implementada; respuesta observada {\"status\":\"ok\"}. Path, método, DTO, validación, respuesta y autorización de negocio requieren aprobación.",
+        "tags": [
+          "Operación"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Baseline devuelve {\"status\":\"ok\"}.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            },
+            "x-contract-status": "DOCUMENTED_IMPLEMENTED_BASELINE"
+          },
+          "default": {
+            "description": "PROPOSED/PENDING — catálogo de error/estados HTTP pendiente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidateErrorResponse"
+                }
+              }
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          }
+        },
+        "x-contract-status": "IMPLEMENTED_BASELINE; CONTRACT_APPROVAL_PENDING",
+        "x-traceability": "CU-09; RF-14, RO-03",
+        "x-candidate-recommendation": "HTTP 200 es estado candidato, no congelado.",
+        "security": [],
+        "x-auth-status": "BASELINE_ROUTE_PUBLICNESS_NOT_REVALIDATED"
+      }
+    },
+    "/health/live": {
+      "get": {
+        "operationId": "getLiveness",
+        "summary": "Consultar liveness (propuesta)",
+        "description": "PROPOSED/PENDING — Ruta sugerida, no implementada; exposición pendiente. Path, método, DTO, validación, respuesta y autorización de negocio requieren aprobación.",
+        "tags": [
+          "Operación"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "PROPOSED/PENDING — salud candidata.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          },
+          "default": {
+            "description": "PROPOSED/PENDING — catálogo de error/estados HTTP pendiente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidateErrorResponse"
+                }
+              }
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          }
+        },
+        "x-contract-status": "PROPOSED/PENDING",
+        "x-traceability": "CU-09; RF-14, RO-03",
+        "x-candidate-recommendation": "HTTP 200 es estado candidato, no congelado.",
+        "security": [],
+        "x-auth-status": "PROPOSED/PENDING"
+      }
+    },
+    "/health/ready": {
+      "get": {
+        "operationId": "getReadiness",
+        "summary": "Consultar readiness (propuesta)",
+        "description": "PROPOSED/PENDING — Ruta sugerida; dependencias y 503 pendientes. Path, método, DTO, validación, respuesta y autorización de negocio requieren aprobación.",
+        "tags": [
+          "Operación"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "PROPOSED/PENDING — salud candidata.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          },
+          "503": {
+            "description": "PROPOSED/PENDING — not-ready; dependencias y códigos expuestos pendientes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidateErrorResponse"
+                }
+              }
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          },
+          "default": {
+            "description": "PROPOSED/PENDING — catálogo de error/estados HTTP pendiente.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidateErrorResponse"
+                }
+              }
+            },
+            "x-contract-status": "PROPOSED/PENDING"
+          }
+        },
+        "x-contract-status": "PROPOSED/PENDING",
+        "x-traceability": "CU-09; RF-14, RO-03",
+        "x-candidate-recommendation": "HTTP 200 es estado candidato, no congelado.",
+        "security": [],
+        "x-auth-status": "PROPOSED/PENDING"
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "candidateBearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "PROPOSED/PENDING — Bearer/JWT es propuesta; sesiones, refresh, cookies y revocación por confirmar.",
+        "x-contract-status": "PROPOSED/PENDING"
+      },
+      "candidateRefreshCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "refresh_token",
+        "description": "PROPOSED/PENDING — cookie HttpOnly/Secure opaca rotatoria recomendada; nombre/transporte no aprobados.",
+        "x-contract-status": "PROPOSED/PENDING"
+      }
+    },
+    "schemas": {
+      "CandidateObject": {
+        "title": "CandidateObject",
+        "type": "object",
+        "description": "PROPOSED/PENDING — recurso provisional; campos concretos pendientes.",
+        "x-contract-status": "PROPOSED/PENDING",
+        "properties": {},
+        "additionalProperties": true
+      },
+      "CandidateRequest": {
+        "title": "CandidateRequest",
+        "type": "object",
+        "description": "PROPOSED/PENDING — cuerpo provisional sin campos congelados.",
+        "x-contract-status": "PROPOSED/PENDING",
+        "properties": {},
+        "additionalProperties": true
+      },
+      "CandidateDataResponse": {
+        "title": "CandidateDataResponse",
+        "type": "object",
+        "description": "PROPOSED/PENDING — envoltura candidata de recurso.",
+        "x-contract-status": "PROPOSED/PENDING",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/CandidateObject",
+            "description": "PROPOSED/PENDING",
+            "x-contract-status": "PROPOSED/PENDING"
+          }
+        },
+        "additionalProperties": true,
+        "required": [
+          "data"
+        ],
+        "x-required-fields-status": "PROPOSED/PENDING"
+      },
+      "CandidatePageResponse": {
+        "title": "CandidatePageResponse",
+        "type": "object",
+        "description": "PROPOSED/PENDING — envoltura de colección; paginación por aprobar.",
+        "x-contract-status": "PROPOSED/PENDING",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CandidateObject"
+            },
+            "description": "PROPOSED/PENDING",
+            "x-contract-status": "PROPOSED/PENDING"
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "PROPOSED/PENDING — cursor opaco siguiente o null; orden/estabilidad pendientes.",
+            "x-contract-status": "PROPOSED/PENDING"
+          }
+        },
+        "additionalProperties": true,
+        "required": [
+          "data"
+        ],
+        "x-required-fields-status": "PROPOSED/PENDING"
+      },
+      "CandidateErrorResponse": {
+        "title": "CandidateErrorResponse",
+        "type": "object",
+        "description": "PROPOSED/PENDING — error estructurado candidato; códigos y estados HTTP pendientes.",
+        "x-contract-status": "PROPOSED/PENDING",
+        "properties": {
+          "error": {
+            "title": "CandidateError",
+            "type": "object",
+            "description": "PROPOSED/PENDING — error sin stack trace ni secretos.",
+            "x-contract-status": "PROPOSED/PENDING",
+            "properties": {
+              "code": {
+                "type": "string",
+                "description": "PROPOSED/PENDING — código estable; catálogo pendiente.",
+                "x-contract-status": "PROPOSED/PENDING"
+              },
+              "message": {
+                "type": "string",
+                "description": "PROPOSED/PENDING — mensaje apto para cliente; semántica pendiente.",
+                "x-contract-status": "PROPOSED/PENDING"
+              },
+              "requestId": {
+                "type": "string",
+                "description": "PROPOSED/PENDING — correlación de soporte; generación pendiente.",
+                "x-contract-status": "PROPOSED/PENDING"
+              },
+              "details": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "description": "PROPOSED/PENDING — detalle permitido y límites pendientes.",
+                "x-contract-status": "PROPOSED/PENDING"
+              }
+            },
+            "additionalProperties": true,
+            "required": [
+              "code",
+              "message"
+            ],
+            "x-required-fields-status": "PROPOSED/PENDING"
+          }
+        },
+        "additionalProperties": true,
+        "required": [
+          "error"
+        ],
+        "x-required-fields-status": "PROPOSED/PENDING"
+      },
+      "HealthResponse": {
+        "title": "HealthResponse",
+        "type": "object",
+        "description": "Baseline observado: GET /api/v1/health devuelve {\"status\":\"ok\"}.",
+        "x-contract-status": "DOCUMENTED_IMPLEMENTED_BASELINE",
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "ok"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      "RegistrationRequest": {
+        "title": "RegistrationRequest",
+        "type": "object",
+        "description": "PROPOSED/PENDING — registro; política de contraseña y anti-enumeración pendientes.",
+        "x-contract-status": "PROPOSED/PENDING",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "PROPOSED/PENDING — correo; normalización pendiente.",
+            "x-contract-status": "PROPOSED/PENDING",
+            "format": "email"
+          },
+          "password": {
+            "type": "string",
+            "description": "PROPOSED/PENDING — contraseña; política y límites pendientes.",
+            "x-contract-status": "PROPOSED/PENDING",
+            "format": "password"
+          }
+        },
+        "additionalProperties": true,
+        "required": [
+          "email",
+          "password"
+        ],
+        "x-required-fields-status": "PROPOSED/PENDING"
+      },
+      "EmailRequest": {
+        "title": "EmailRequest",
+        "type": "object",
+        "description": "PROPOSED/PENDING — solicitud de correo; expiración, reenvío y límites pendientes.",
+        "x-contract-status": "PROPOSED/PENDING",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "PROPOSED/PENDING — correo; normalización/respuesta anti-enumeración pendientes.",
+            "x-contract-status": "PROPOSED/PENDING",
+            "format": "email"
+          }
+        },
+        "additionalProperties": true,
+        "required": [
+          "email"
+        ],
+        "x-required-fields-status": "PROPOSED/PENDING"
+      },
+      "ProofConfirmationRequest": {
+        "title": "ProofConfirmationRequest",
+        "type": "object",
+        "description": "PROPOSED/PENDING — prueba de un uso; nombre/transporte/expiración pendientes.",
+        "x-contract-status": "PROPOSED/PENDING",
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "PROPOSED/PENDING — token opaco; formato pendiente.",
+            "x-contract-status": "PROPOSED/PENDING"
+          }
+        },
+        "additionalProperties": true,
+        "required": [
+          "token"
+        ],
+        "x-required-fields-status": "PROPOSED/PENDING"
+      },
+      "SessionCreationRequest": {
+        "title": "SessionCreationRequest",
+        "type": "object",
+        "description": "PROPOSED/PENDING — login; transporte de respuesta y tokens pendientes.",
+        "x-contract-status": "PROPOSED/PENDING",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "PROPOSED/PENDING — correo; normalización pendiente.",
+            "x-contract-status": "PROPOSED/PENDING",
+            "format": "email"
+          },
+          "password": {
+            "type": "string",
+            "description": "PROPOSED/PENDING — contraseña.",
+            "x-contract-status": "PROPOSED/PENDING",
+            "format": "password"
+          }
+        },
+        "additionalProperties": true,
+        "required": [
+          "email",
+          "password"
+        ],
+        "x-required-fields-status": "PROPOSED/PENDING"
+      },
+      "PasswordRecoveryConfirmationRequest": {
+        "title": "PasswordRecoveryConfirmationRequest",
+        "type": "object",
+        "description": "PROPOSED/PENDING — recuperación; política e invalidación de sesiones pendientes.",
+        "x-contract-status": "PROPOSED/PENDING",
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "PROPOSED/PENDING — prueba opaca; formato/expiración pendientes.",
+            "x-contract-status": "PROPOSED/PENDING"
+          },
+          "newPassword": {
+            "type": "string",
+            "description": "PROPOSED/PENDING — nueva contraseña; política pendiente.",
+            "x-contract-status": "PROPOSED/PENDING",
+            "format": "password"
+          }
+        },
+        "additionalProperties": true,
+        "required": [
+          "token",
+          "newPassword"
+        ],
+        "x-required-fields-status": "PROPOSED/PENDING"
+      },
+      "ProfilePatch": {
+        "title": "ProfilePatch",
+        "type": "object",
+        "description": "PROPOSED/PENDING — campos editables por confirmar; cambio de email/teléfono y reverificación pendientes.",
+        "x-contract-status": "PROPOSED/PENDING",
+        "properties": {
+          "displayName": {
+            "type": "string",
+            "description": "PROPOSED/PENDING — nombre visible; existencia/límites pendientes.",
+            "x-contract-status": "PROPOSED/PENDING"
+          },
+          "email": {
+            "type": "string",
+            "description": "PROPOSED/PENDING — cambio/reverificación pendientes.",
+            "x-contract-status": "PROPOSED/PENDING",
+            "format": "email"
+          },
+          "phoneNumber": {
+            "type": "string",
+            "description": "PROPOSED/PENDING — cambio/reverificación pendientes.",
+            "x-contract-status": "PROPOSED/PENDING"
+          }
+        },
+        "additionalProperties": true
+      },
+      "NodeRegistrationRequest": {
+        "title": "NodeRegistrationRequest",
+        "type": "object",
+        "description": "PROPOSED/PENDING — sin campos: aprovisionamiento, identidad y prueba de posesión bloquean el diseño.",
+        "x-contract-status": "PROPOSED/PENDING",
+        "properties": {},
+        "additionalProperties": true
+      },
+      "VehicleAssignmentRequest": {
+        "title": "VehicleAssignmentRequest",
+        "type": "object",
+        "description": "PROPOSED/PENDING — inicio de transición; barrera y semántica pendientes.",
+        "x-contract-status": "PROPOSED/PENDING",
+        "properties": {
+          "vehicleId": {
+            "type": "string",
+            "description": "PROPOSED/PENDING — vehículo destino; transición pendiente.",
+            "x-contract-status": "PROPOSED/PENDING"
+          }
+        },
+        "additionalProperties": true,
+        "required": [
+          "vehicleId"
+        ],
+        "x-required-fields-status": "PROPOSED/PENDING"
+      },
+      "VehicleInput": {
+        "title": "VehicleInput",
+        "type": "object",
+        "description": "PROPOSED/PENDING — atributos candidatos; alias/tipo/placa y catálogo se deben confirmar.",
+        "x-contract-status": "PROPOSED/PENDING",
+        "properties": {
+          "alias": {
+            "type": "string",
+            "description": "PROPOSED/PENDING — alias; límites/obligatoriedad pendientes.",
+            "x-contract-status": "PROPOSED/PENDING"
+          },
+          "vehicleType": {
+            "type": "string",
+            "description": "PROPOSED/PENDING — tipo; vocabulario pendiente.",
+            "x-contract-status": "PROPOSED/PENDING"
+          },
+          "plate": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "PROPOSED/PENDING — placa; normalización/unicidad pendientes.",
+            "x-contract-status": "PROPOSED/PENDING"
+          },
+          "brandId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "PROPOSED/PENDING — marca; reglas pendientes.",
+            "x-contract-status": "PROPOSED/PENDING"
+          },
+          "modelId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "PROPOSED/PENDING — modelo; relación marca-modelo pendiente.",
+            "x-contract-status": "PROPOSED/PENDING"
+          }
+        },
+        "additionalProperties": true
+      },
+      "VehiclePatch": {
+        "title": "VehiclePatch",
+        "type": "object",
+        "description": "PROPOSED/PENDING — campos editables e inmutables pendientes.",
+        "x-contract-status": "PROPOSED/PENDING",
+        "properties": {
+          "alias": {
+            "type": "string",
+            "description": "PROPOSED/PENDING — alias; límites pendientes.",
+            "x-contract-status": "PROPOSED/PENDING"
+          },
+          "vehicleType": {
+            "type": "string",
+            "description": "PROPOSED/PENDING — tipo; vocabulario pendiente.",
+            "x-contract-status": "PROPOSED/PENDING"
+          },
+          "plate": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "PROPOSED/PENDING — placa; normalización pendiente.",
+            "x-contract-status": "PROPOSED/PENDING"
+          },
+          "brandId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "PROPOSED/PENDING — marca; reglas pendientes.",
+            "x-contract-status": "PROPOSED/PENDING"
+          },
+          "modelId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "PROPOSED/PENDING — modelo; reglas pendientes.",
+            "x-contract-status": "PROPOSED/PENDING"
+          }
+        },
+        "additionalProperties": true
+      },
+      "BrandInput": {
+        "title": "BrandInput",
+        "type": "object",
+        "description": "PROPOSED/PENDING — catálogo compartido y permisos de escritura pendientes.",
+        "x-contract-status": "PROPOSED/PENDING",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "PROPOSED/PENDING — nombre y normalización pendientes.",
+            "x-contract-status": "PROPOSED/PENDING"
+          }
+        },
+        "additionalProperties": true,
+        "required": [
+          "name"
+        ],
+        "x-required-fields-status": "PROPOSED/PENDING"
+      },
+      "ModelInput": {
+        "title": "ModelInput",
+        "type": "object",
+        "description": "PROPOSED/PENDING — relación, duplicados y catálogo compartido pendientes.",
+        "x-contract-status": "PROPOSED/PENDING",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "PROPOSED/PENDING — nombre y normalización pendientes.",
+            "x-contract-status": "PROPOSED/PENDING"
+          }
+        },
+        "additionalProperties": true,
+        "required": [
+          "name"
+        ],
+        "x-required-fields-status": "PROPOSED/PENDING"
+      },
+      "PhotoUploadRequest": {
+        "title": "PhotoUploadRequest",
+        "type": "object",
+        "description": "PROPOSED/PENDING — placeholder: carga mediada vs URL temporal no decidido; formato/límites pendientes.",
+        "x-contract-status": "PROPOSED/PENDING",
+        "properties": {},
+        "additionalProperties": true
+      },
+      "ContactInput": {
+        "title": "ContactInput",
+        "type": "object",
+        "description": "PROPOSED/PENDING — campos, validación y PII pendientes.",
+        "x-contract-status": "PROPOSED/PENDING",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "PROPOSED/PENDING — nombre/etiqueta; límites pendientes.",
+            "x-contract-status": "PROPOSED/PENDING"
+          },
+          "phoneNumber": {
+            "type": "string",
+            "description": "PROPOSED/PENDING — destino SMS; formato/privacidad pendientes.",
+            "x-contract-status": "PROPOSED/PENDING"
+          }
+        },
+        "additionalProperties": true
+      },
+      "ContactPatch": {
+        "title": "ContactPatch",
+        "type": "object",
+        "description": "PROPOSED/PENDING — campos editables y PII en intentos históricos pendientes.",
+        "x-contract-status": "PROPOSED/PENDING",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "PROPOSED/PENDING — nombre/etiqueta; límites pendientes.",
+            "x-contract-status": "PROPOSED/PENDING"
+          },
+          "phoneNumber": {
+            "type": "string",
+            "description": "PROPOSED/PENDING — destino SMS; normalización pendiente.",
+            "x-contract-status": "PROPOSED/PENDING"
+          }
+        },
+        "additionalProperties": true
+      },
+      "NodeContactSelectionRequest": {
+        "title": "NodeContactSelectionRequest",
+        "type": "object",
+        "description": "PROPOSED/PENDING — selección deseada; revisión y confirmación MQTT pendientes.",
+        "x-contract-status": "PROPOSED/PENDING",
+        "properties": {
+          "contactIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "PROPOSED/PENDING",
+            "x-contract-status": "PROPOSED/PENDING"
+          }
+        },
+        "additionalProperties": true,
+        "required": [
+          "contactIds"
+        ],
+        "x-required-fields-status": "PROPOSED/PENDING"
+      },
+      "AccountDeletionRequest": {
+        "title": "AccountDeletionRequest",
+        "type": "object",
+        "description": "PROPOSED/PENDING — confirmación requerida para iniciar pendiente; no implica revocación MQTT completa.",
+        "x-contract-status": "PROPOSED/PENDING",
+        "properties": {},
+        "additionalProperties": true
+      },
+      "CandidateNode": {
+        "title": "CandidateNode",
+        "type": "object",
+        "description": "PROPOSED/PENDING — identidad de asociación vs. identidad física y estados pendientes.",
+        "x-contract-status": "PROPOSED/PENDING",
+        "properties": {
+          "nodeId": {
+            "type": "string",
+            "description": "PROPOSED/PENDING — mapeo a identidad física/device_registrations.id pendiente.",
+            "x-contract-status": "PROPOSED/PENDING"
+          },
+          "status": {
+            "type": "string",
+            "description": "PROPOSED/PENDING — estado observable; vocabulario pendiente.",
+            "x-contract-status": "PROPOSED/PENDING"
+          },
+          "lastSeenAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "PROPOSED/PENDING — última comunicación observada; semántica pendiente.",
+            "x-contract-status": "PROPOSED/PENDING",
+            "format": "date-time"
+          }
+        },
+        "additionalProperties": true
+      },
+      "CandidateVehicle": {
+        "title": "CandidateVehicle",
+        "type": "object",
+        "description": "PROPOSED/PENDING — recurso propio e historial; campos/nulabilidad pendientes.",
+        "x-contract-status": "PROPOSED/PENDING",
+        "properties": {
+          "vehicleId": {
+            "type": "string",
+            "description": "PROPOSED/PENDING — identificador.",
+            "x-contract-status": "PROPOSED/PENDING"
+          },
+          "alias": {
+            "type": "string",
+            "description": "PROPOSED/PENDING — alias; pendiente.",
+            "x-contract-status": "PROPOSED/PENDING"
+          },
+          "vehicleType": {
+            "type": "string",
+            "description": "PROPOSED/PENDING — tipo; vocabulario pendiente.",
+            "x-contract-status": "PROPOSED/PENDING"
+          },
+          "plate": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "PROPOSED/PENDING — placa opcional.",
+            "x-contract-status": "PROPOSED/PENDING"
+          },
+          "brandId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "PROPOSED/PENDING — marca opcional.",
+            "x-contract-status": "PROPOSED/PENDING"
+          },
+          "modelId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "PROPOSED/PENDING — modelo opcional.",
+            "x-contract-status": "PROPOSED/PENDING"
+          }
+        },
+        "additionalProperties": true
+      },
+      "CandidatePhoto": {
+        "title": "CandidatePhoto",
+        "type": "object",
+        "description": "PROPOSED/PENDING — metadatos privados; mecanismo de acceso y campos expuestos pendientes.",
+        "x-contract-status": "PROPOSED/PENDING",
+        "properties": {
+          "photoId": {
+            "type": "string",
+            "description": "PROPOSED/PENDING — identificador.",
+            "x-contract-status": "PROPOSED/PENDING"
+          },
+          "mediaType": {
+            "type": "string",
+            "description": "PROPOSED/PENDING — JPEG/PNG descrito; tipo wire pendiente.",
+            "x-contract-status": "PROPOSED/PENDING"
+          },
+          "sizeBytes": {
+            "type": "integer",
+            "description": "PROPOSED/PENDING — tamaño medido; unidad contractual pendiente.",
+            "x-contract-status": "PROPOSED/PENDING"
+          },
+          "isPrimary": {
+            "type": "boolean",
+            "description": "PROPOSED/PENDING — promoción/regla concurrente pendientes.",
+            "x-contract-status": "PROPOSED/PENDING"
+          }
+        },
+        "additionalProperties": true
+      },
+      "CandidateContact": {
+        "title": "CandidateContact",
+        "type": "object",
+        "description": "PROPOSED/PENDING — dato personal; minimización/exposición pendientes.",
+        "x-contract-status": "PROPOSED/PENDING",
+        "properties": {
+          "contactId": {
+            "type": "string",
+            "description": "PROPOSED/PENDING — identificador.",
+            "x-contract-status": "PROPOSED/PENDING"
+          },
+          "name": {
+            "type": "string",
+            "description": "PROPOSED/PENDING — nombre/etiqueta; pendiente.",
+            "x-contract-status": "PROPOSED/PENDING"
+          },
+          "phoneNumber": {
+            "type": "string",
+            "description": "PROPOSED/PENDING — destino telefónico; PII/formato pendiente.",
+            "x-contract-status": "PROPOSED/PENDING"
+          }
+        },
+        "additionalProperties": true
+      },
+      "CandidateEvent": {
+        "title": "CandidateEvent",
+        "type": "object",
+        "description": "PROPOSED/PENDING — evento clasificado por nodo y persistido; no inferir datos desconocidos.",
+        "x-contract-status": "PROPOSED/PENDING",
+        "properties": {
+          "eventId": {
+            "type": "string",
+            "description": "PROPOSED/PENDING — UUID estable; ámbito de deduplicación/marcador pendiente.",
+            "x-contract-status": "PROPOSED/PENDING",
+            "format": "uuid"
+          },
+          "nodeId": {
+            "type": "string",
+            "description": "PROPOSED/PENDING — identidad/asociación exacta pendiente.",
+            "x-contract-status": "PROPOSED/PENDING"
+          },
+          "eventType": {
+            "type": "string",
+            "enum": [
+              "UNAUTHORIZED_MOVEMENT",
+              "IMPACT",
+              "FALL"
+            ],
+            "description": "PROPOSED/PENDING — tipos documentados; codificación wire pendiente.",
+            "x-contract-status": "PROPOSED/PENDING"
+          },
+          "occurredAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "PROPOSED/PENDING — solo si el nodo conoce la hora; precisión pendiente.",
+            "x-contract-status": "PROPOSED/PENDING",
+            "format": "date-time"
+          },
+          "receivedAt": {
+            "type": "string",
+            "description": "PROPOSED/PENDING — hora de recepción del backend.",
+            "x-contract-status": "PROPOSED/PENDING",
+            "format": "date-time"
+          },
+          "vehicleId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "PROPOSED/PENDING — asociación histórica aplicable.",
+            "x-contract-status": "PROPOSED/PENDING"
+          },
+          "location": {
+            "$ref": "#/components/schemas/CandidateLocation",
+            "description": "PROPOSED/PENDING",
+            "x-contract-status": "PROPOSED/PENDING"
+          }
+        },
+        "additionalProperties": true
+      },
+      "CandidateLocation": {
+        "title": "CandidateLocation",
+        "type": "object",
+        "description": "PROPOSED/PENDING — WGS 84, rangos y precisión por confirmar.",
+        "x-contract-status": "PROPOSED/PENDING",
+        "properties": {
+          "latitude": {
+            "type": "number",
+            "description": "PROPOSED/PENDING — recomendado -90..90; sistema/precisión pendientes.",
+            "x-contract-status": "PROPOSED/PENDING",
+            "minimum": -90,
+            "maximum": 90
+          },
+          "longitude": {
+            "type": "number",
+            "description": "PROPOSED/PENDING — recomendado -180..180; sistema/precisión pendientes.",
+            "x-contract-status": "PROPOSED/PENDING",
+            "minimum": -180,
+            "maximum": 180
+          },
+          "observedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "PROPOSED/PENDING — hora medida solo si existe.",
+            "x-contract-status": "PROPOSED/PENDING",
+            "format": "date-time"
+          }
+        },
+        "additionalProperties": true
+      },
+      "CandidateLocationRequest": {
+        "title": "CandidateLocationRequest",
+        "type": "object",
+        "description": "PROPOSED/PENDING — estados/timeout/vigencia/respuesta tardía pendientes.",
+        "x-contract-status": "PROPOSED/PENDING",
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "description": "PROPOSED/PENDING — correlación estable; formato pendiente.",
+            "x-contract-status": "PROPOSED/PENDING"
+          },
+          "nodeId": {
+            "type": "string",
+            "description": "PROPOSED/PENDING — nodo propio autorizado.",
+            "x-contract-status": "PROPOSED/PENDING"
+          },
+          "status": {
+            "type": "string",
+            "description": "PROPOSED/PENDING — estado observado; vocabulario/transiciones pendientes.",
+            "x-contract-status": "PROPOSED/PENDING"
+          },
+          "requestedAt": {
+            "type": "string",
+            "description": "PROPOSED/PENDING — hora del servidor.",
+            "x-contract-status": "PROPOSED/PENDING",
+            "format": "date-time"
+          },
+          "location": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/CandidateLocation"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "PROPOSED/PENDING",
+            "x-contract-status": "PROPOSED/PENDING"
+          }
+        },
+        "additionalProperties": true
+      },
+      "CandidateNotificationAttempt": {
+        "title": "CandidateNotificationAttempt",
+        "type": "object",
+        "description": "PROPOSED/PENDING — resultado conocido; nunca garantía de entrega. SMS celular lo intenta el nodo.",
+        "x-contract-status": "PROPOSED/PENDING",
+        "properties": {
+          "attemptId": {
+            "type": "string",
+            "description": "PROPOSED/PENDING — identificador candidato.",
+            "x-contract-status": "PROPOSED/PENDING"
+          },
+          "eventId": {
+            "type": "string",
+            "description": "PROPOSED/PENDING — evento asociado.",
+            "x-contract-status": "PROPOSED/PENDING"
+          },
+          "channel": {
+            "type": "string",
+            "description": "PROPOSED/PENDING — canal; vocabulario pendiente.",
+            "x-contract-status": "PROPOSED/PENDING"
+          },
+          "status": {
+            "type": "string",
+            "description": "PROPOSED/PENDING — resultado conocido; no afirmar entregado sin evidencia.",
+            "x-contract-status": "PROPOSED/PENDING"
+          },
+          "observedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "PROPOSED/PENDING — hora conocida del resultado.",
+            "x-contract-status": "PROPOSED/PENDING",
+            "format": "date-time"
+          }
+        },
+        "additionalProperties": true
+      }
+    }
+  }
+}

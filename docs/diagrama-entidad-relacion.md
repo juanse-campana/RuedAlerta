@@ -1,6 +1,6 @@
 # Diagrama entidad-relación de RuedAlerta
 
-**Estado:** diseño lógico propuesto para revisión; no representa tablas implementadas, una migración ni un esquema físico definitivo. Complementa el [diseño de base de datos](diseno-base-datos.md) y las [decisiones acordadas](decisiones-diseno-datos.md). Los nombres de tablas y columnas son propuestas. Las credenciales, la vinculación y la sincronización offline requieren contratos aún por definir.
+**Estado:** diagrama lógico de referencia. Sus entidades principales están materializadas en el esquema Prisma inicial y en migraciones versionadas, pero este diagrama no sustituye el esquema físico ni sus restricciones. Complementa el [diseño de base de datos](diseno-base-datos.md) y las [decisiones acordadas](decisiones-diseno-datos.md). Las credenciales, la vinculación y la sincronización offline requieren contratos aún por definir.
 
 El diagrama describe relaciones y atributos principales. No representa todas las restricciones, reglas de seguridad o estados del sistema; estas se documentan debajo. `PK` indica clave primaria y `FK` clave foránea. El signo `o` en una relación indica participación opcional, no que todos los atributos de esa entidad sean opcionales.
 
@@ -220,8 +220,8 @@ erDiagram
 3. Vehículo: marca y modelo son opcionales, pero si existe modelo debe corresponder a la marca. La placa es opcional y única entre vehículos activos al compararla sin mayúsculas, espacios ni guiones; puede reutilizarse tras el retiro.
 4. Fotos: cero a diez JPEG o PNG de hasta 10 MB; si hay fotos, una es principal. Al borrarla, la foto restante más antigua pasa a ser principal. Acceso solo a usuarios autenticados y autorizados como propietarios, incluso al abrir directamente la URL. Concurrencia y desempate siguen pendientes.
 5. Eventos: sin TTL; el usuario puede eliminarlos y también se eliminan sus intentos de aviso. La marca mínima evita que un reenvío los recree. La unicidad concreta del UUID por nodo o registro se cerrará junto con el contrato MQTT y el reaprovisionamiento.
-6. Integridad y acceso: cada operación debe comprobar que los registros relacionados pertenecen al usuario correcto. PK/FK simples por sí solas no sustituyen esta autorización. Los índices, restricciones, `NULL`, tipos definitivos y comportamiento de borrado se detallarán en la migración posterior.
+6. Integridad y acceso: cada operación debe comprobar que los registros relacionados pertenecen al usuario correcto. PK/FK simples por sí solas no sustituyen esta autorización. Las migraciones iniciales implementan PK/FK, índices de consulta, unicidad parcial para asociaciones activas, placa normalizada y foto principal, además de algunas restricciones de formato; no implementan la autorización de negocio.
 
-## Pendientes para pasar al esquema físico
+## Pendientes para evolucionar el esquema físico
 
-Selección de versión de PostgreSQL y ORM; detalles de UUID en ESP32; nulabilidad, tipos y restricciones definitivas; gestión de sesiones y secretos de renovación; política de formatos; protocolo de reasignación, sincronización de contactos e intentos SMS; ámbito de las marcas y su compatibilidad con eliminación de cuentas; identificadores de destinatarios anonimizados; almacenamiento privado de fotos y limpieza; manejo de accesos y borrados concurrentes. Nada de lo anterior está implementado o verificado.
+Precisión física de coordenadas; detalles de UUID en ESP32; validaciones no acordadas; gestión de sesiones y secretos de renovación; protocolo de reasignación, sincronización de contactos e intentos SMS; ámbito de las marcas y su compatibilidad con eliminación de cuentas; identificadores de destinatarios anonimizados; almacenamiento privado de fotos y limpieza; comportamiento de acceso y borrados concurrentes. El esquema inicial no implementa la lógica de negocio ni demuestra por sí solo todas las reglas descritas.

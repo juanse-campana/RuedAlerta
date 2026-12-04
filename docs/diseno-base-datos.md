@@ -1,8 +1,17 @@
 # Diseño de datos de RuedAlerta para PostgreSQL
 
-**Estado:** propuesta de diseño lógico y de tipos para revisión; no es una migración, un esquema físico definitivo ni una implementación. Se basa en las [decisiones acordadas](decisiones-diseno-datos.md), la [ERS](requisitos-ieee830.md), la [arquitectura](../ARCHITECTURE.md) y los [requisitos del nodo](../apps/node/docs/requisitos-nodo.md). Las decisiones funcionales allí aprobadas prevalecen sobre cualquier propuesta de este documento. El firmware, broker, backend y base de datos aún no están implementados ni probados.
+**Estado:** diseño lógico y de tipos que guía el esquema Prisma inicial y sus migraciones versionadas. La primera versión física está implementada en el repositorio; documentación previa registra su aplicación a una base local PostgreSQL 17.0, pero el estado de esa instancia no se pudo revalidar en la Fase 0 del 3 de diciembre de 2026. Este baseline no equivale a una implementación de la lógica de negocio ni a un esquema definitivo para producción. Se basa en las [decisiones acordadas](decisiones-diseno-datos.md), la [ERS](requisitos-ieee830.md), la [arquitectura](../ARCHITECTURE.md) y los [requisitos del nodo](../apps/node/docs/requisitos-nodo.md). Las decisiones funcionales allí aprobadas prevalecen sobre cualquier propuesta de este documento.
+
+**Decisión de acceso y migraciones:** el backend usa Prisma ORM 7 y Prisma Migrate; `apps/backend/prisma/schema.prisma` contiene el modelo inicial y `apps/backend/prisma/migrations/` conserva dos migraciones versionadas. Las restricciones parciales y basadas en expresiones que Prisma Schema Language no representa se implementan en SQL de migración. Los cambios posteriores deben agregarse como nuevas migraciones; el historial versionado no se reescribe.
 
 El objetivo es identificar las entidades, relaciones, restricciones y operaciones necesarias para el MVP. Los nombres y tipos propuestos pueden cambiar tras revisar el contrato MQTT, la versión de PostgreSQL, la autenticación y los mecanismos de envío y almacenamiento.
+
+## Flujo de migraciones seleccionado
+
+- Mantener los archivos de migración versionados en Git y tratar las migraciones ya aplicadas como inmutables; los cambios posteriores se agregan en una nueva migración.
+- Usar `prisma migrate dev` para crear y aplicar migraciones en desarrollo. En pruebas y producción, aplicar las migraciones versionadas con `prisma migrate deploy`; no usar `prisma db push` como sustituto del historial de migraciones.
+- Si una característica específica de PostgreSQL no se expresa en el schema de Prisma, completar o ajustar el SQL de la migración y revisar ese SQL antes de aplicarlo.
+- Ejecutar la migración como un paso controlado del despliegue antes de activar la nueva versión del backend; no asumir que cada instancia de la aplicación ejecutará migraciones al arrancar. El procedimiento de rollback/recuperación queda por definir.
 
 ## 1. Alcance y convenciones propuestas
 
@@ -21,7 +30,7 @@ Las asociaciones de usuario/vehículo/nodo y las operaciones se validan para imp
 
 ## 3. Identidad y acceso
 
-| Tabla propuesta | Columnas principales | Responsabilidad y límites |
+| Entidad del modelo lógico | Columnas principales | Responsabilidad y límites |
 |---|---|---|
 | `users` | `id` PK, `first_name`, `last_name`, `email`, `phone`, `national_id`?, `password_hash`, `email_verified_at`?, `account_status`, `created_at` | Correo y teléfono obligatorios y únicos por instalación; teléfono con código de país. Cédula opcional y única cuando existe. Contraseña con hash, nunca texto plano. Correo comparado sin distinguir mayúsculas y sin espacios en extremos; teléfono con `+`, código de país y dígitos sin espacios ni guiones; cédula, si existe, de 10 dígitos como texto. Estados y otras validaciones pendientes. |
 | `sessions` | `id` PK, `user_id` FK, `status`, `created_at`, `expires_at`, `revoked_at`? | Registro por sesión acordado para gestionar renovación y revocación. El token de acceso es JWT; formato y protección del token de renovación, duración y mecanismo de revocación del acceso pendientes. |
@@ -33,7 +42,7 @@ No se añade una tabla de roles administrativos de la aplicación para el MVP. S
 
 ## 4. Vehículos, marcas e imágenes
 
-| Tabla propuesta | Columnas principales | Responsabilidad y límites |
+| Entidad del modelo lógico | Columnas principales | Responsabilidad y límites |
 |---|---|---|
 | `vehicle_brands` | `id` PK, `name`, `created_by_user_id` FK?, `created_at` | Catálogo compartido dentro de la instalación. Los usuarios crean marcas; no se permite editar/eliminar entradas usadas por otras personas. La propiedad de la entrada, tratamiento al borrar su creador y control de duplicados están pendientes. |
 | `vehicle_models` | `id` PK, `brand_id` FK, `name`, `created_by_user_id` FK?, `created_at` | Cada modelo pertenece a una sola marca. Reglas de edición y duplicados pendientes. |
@@ -49,7 +58,7 @@ No se añade una tabla de roles administrativos de la aplicación para el MVP. S
 
 ## 5. Dispositivos, propiedad y contactos
 
-| Tabla propuesta | Columnas principales | Responsabilidad y límites |
+| Entidad del modelo lógico | Columnas principales | Responsabilidad y límites |
 |---|---|---|
 | `devices` | `id` PK, `device_identifier` UNIQUE, `created_at` | Identidad estable del nodo físico, distinta de cuenta, alias y credenciales. Aprovisionamiento, reemplazo y prueba de posesión pendientes. |
 | `device_registrations` | `id` PK, `device_id` FK, `owner_user_id` FK, `alias`?, `registered_at`, `ended_at`?, `connectivity_state`, `last_seen_at`?, `contacts_desired_revision`, `contacts_applied_revision`? | Representa un período de propiedad/vinculación y distingue reaprovisionamientos. Como máximo un registro activo por dispositivo. Propiedad y transición entre propietarios pendientes. Las revisiones son propuesta para mostrar sincronización; su protocolo exacto no está elegido. |
@@ -64,13 +73,13 @@ Propuesta PostgreSQL: índices únicos parciales para registros y asociaciones a
 
 ## 6. Eventos, ubicación y notificaciones
 
-| Tabla propuesta | Columnas principales | Responsabilidad y límites |
+| Entidad del modelo lógico | Columnas principales | Responsabilidad y límites |
 |---|---|---|
 | `events` | `id` PK, `registration_id` FK, `device_event_id` UUID, `assignment_id` FK?, `event_type`, `occurred_at`?, `time_confidence`, `received_at`, `latitude`?, `longitude`?, `location_observed_at`? | `UNIQUE(registration_id, device_event_id)` para evitar duplicados del mismo registro; contrato de identidad persistente, reinicio y reaprovisionamiento pendiente. Debe conservar la asociación vigente al ocurrir, no inferirla por recepción. Si puede haber eventos sin vehículo, su tratamiento sigue pendiente. |
 | `deleted_event_markers` | `registration_scope`, `device_event_id`, `deleted_at` | Marca mínima y única para impedir recreación tras borrado. Se conserva mientras sea posible aceptar un reenvío y solo se elimina con evidencia confiable de que ya no puede aceptarse; el ámbito, prueba de eliminación segura y tratamiento de cuenta eliminada deben definirse sin mantener datos de usuario innecesarios; no hay FK obligatoria a una cuenta ya eliminada. Confirmar la coherencia de su clave con la unicidad de `events`. |
 | `location_requests` | `id` PK, `registration_id` FK, `requested_by_user_id` FK, `requested_at`, `status`, `responded_at`?, `latitude`?, `longitude`?, `location_observed_at`? | Solicitud correlacionada; estado e información disponible sin inventar ubicación. Solicitud y respuesta se conservan hasta que el usuario decida eliminarlas; política offline, vigencia, respuestas tardías y eliminación de cuenta pendientes. Si una ubicación requiere múltiples respuestas se ajustará el modelo. |
 | `notification_attempts` | `id` PK, `event_id` FK, `contact_id` FK?, `channel`, `attempt_key`, `attempted_at`?, `received_at`?, `result_status`, `result_code`? | Registro individual de intentos por contacto y canal. `contact_id` nullable tras borrado; no conservar copia de nombre, cédula, teléfono o correo en el intento. `attempt_key` debe permitir idempotencia y diferenciar reintentos, también si se originan offline. Estados reales y evidencia de entrega dependen del canal. |
-| `notification_outbox` | `id` PK, `event_id` FK, `contact_id` FK?, `channel`, `status`, `created_at` | Propuesta de trabajo durable para intentos de correo tras persistir el evento, evitando perder el envío si falla el proceso. Políticas de idempotencia, destinatarios vigentes y cancelación quedan por diseñar; no es evidencia de entrega. |
+| `notification_outbox` | `id` PK, `event_id` FK, `contact_id` FK?, `channel`, `status`, `created_at` | Tabla presente en el schema Prisma y la migración inicial como artefacto provisional. Su uso como trabajo durable de correo, estados, idempotencia, destinatarios vigentes y cancelación siguen pendientes de aprobación/diseño; no hay worker y la fila no es evidencia de entrega. |
 
 No se propone conservar una instantánea de datos personales del contacto dentro de los intentos: al eliminarlo, la referencia se anula y los intentos permanecen sin datos personales. El backend tendrá que evitar datos sensibles en códigos o errores. Para informes de SMS offline que lleguen después de borrar un contacto, hace falta una referencia opaca y una regla de conciliación que no restaure su identidad; el contrato y su retención aún no están cerrados.
 
@@ -108,14 +117,17 @@ Estas son pruebas propuestas, no ejecutadas. Deben complementarse con los [diez 
 
 ## 10. Decisiones pendientes para aprobar implementación
 
-- Versión de PostgreSQL, ORM o acceso SQL, estrategia de migraciones e identidades efectivas.
+- PostgreSQL 17.0 fue la instancia local usada para la migración inicial; la versión de despliegue sigue pendiente. La ubicación del esquema quedó en `apps/backend/prisma/schema.prisma`; las migraciones, en `apps/backend/prisma/migrations/`. El rol local de desarrollo `ruedalerta_dev` es no-superusuario y tiene `CREATEDB` para la base sombra de `prisma migrate dev`; los privilegios de ejecución/despliegue y el procedimiento de rollback/recuperación siguen pendientes.
 - Detalles de validación aún no acordados y liberación o reutilización de identificadores tras borrar cuentas; las reglas aceptadas se recogen en el diagrama y decisiones de datos.
 - Proveedor SMTP y mecanismos de verificación, recuperación y seguridad de sesiones y renovación; sin fijar RLS ni un proveedor de identidad.
+- Decidir si se adopta la tabla `notification_outbox` ya materializada en el baseline y, en caso afirmativo, definir su política de estados, reintentos, idempotencia, destinatarios y borrado de PII antes de conectarle un worker.
 - Aprovisionamiento, transferencia y seguridad de nodos; barrera de reasignación y garantías ante eventos y borrados concurrentes.
 - Contrato MQTT/SMS: generación y ámbito de IDs, estado de sincronización, validez de hora, reintentos, resultados inciertos y reconciliación de contactos borrados.
 - Mecanismo y condición de eliminación segura de marcas, trabajos de correo y revocación; eliminación de solicitudes de ubicación, mensajes ya enviados y acciones en curso.
 - Proveedor de imágenes privado, ubicación estable, límites precisos, limpieza y protección de archivos.
 - Módem, SIM, operadora, cobertura y costes; configuración de correo; viabilidad de ECU 911. Nada de esto garantiza entrega.
+
+La precisión física de coordenadas está pendiente; la migración inicial usa el mapeo provisional `DECIMAL(65,30)` de Prisma 7 para `Decimal`. Las decisiones de autenticación, reaprovisionamiento, eliminación, reasignación, servicios externos y producción no se consideran resueltas por haber creado el esquema inicial.
 
 ## Referencias técnicas
 

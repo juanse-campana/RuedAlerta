@@ -44,7 +44,7 @@ La sección 2 presenta el contexto; la sección 3 enumera requisitos e interface
 
 ### 2.1 Perspectiva del producto
 
-El sistema comprende nodos físicos, un broker MQTT Eclipse Mosquitto, un backend monolítico NestJS con TypeScript, un frontend Next.js y una base de datos PostgreSQL en la arquitectura inicial. El frontend cuenta con un proyecto inicial; los demás componentes aún no están implementados. Puede depender de servicios externos de notificación y ubicación. El mecanismo de despliegue y los proveedores aún no se han elegido.
+El sistema comprende nodos físicos, un broker MQTT Eclipse Mosquitto, un backend monolítico NestJS con TypeScript, un frontend Next.js y una base de datos PostgreSQL en la arquitectura inicial. El frontend cuenta con un proyecto inicial; el backend tiene un scaffold, `GET /api/v1/health` y un esquema Prisma inicial con migraciones versionadas. Las funciones de negocio, la autenticación, WebSocket y el consumidor MQTT aún no están implementados; tampoco está configurado el broker del proyecto. Puede depender de servicios externos de notificación y ubicación. El mecanismo de despliegue y los proveedores aún no se han elegido.
 
 ### 2.2 Funciones del producto
 

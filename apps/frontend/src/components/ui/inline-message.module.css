@@ -1,0 +1,60 @@
+.message {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  border: 1px solid transparent;
+  border-radius: calc(var(--radius) - 0.15rem);
+  padding: 0.8rem;
+}
+
+.message > svg {
+  flex: 0 0 auto;
+  margin-top: 0.1rem;
+}
+
+.message > div {
+  min-width: 0;
+}
+
+.message p {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.55;
+}
+
+.message > div > :not(p) + p,
+.message p + p {
+  margin-top: 0.2rem;
+}
+
+.neutral {
+  border-color: color-mix(in srgb, var(--foreground) 22%, transparent);
+  background: color-mix(in srgb, var(--foreground) 4%, var(--background));
+  color: var(--foreground);
+}
+
+.info {
+  border-color: color-mix(in srgb, var(--brand-blue) 32%, transparent);
+  background: color-mix(in srgb, var(--primary) 18%, var(--background));
+  color: var(--brand-blue);
+}
+
+.warning {
+  border-color: color-mix(in srgb, var(--destructive) 35%, transparent);
+  background: color-mix(in srgb, var(--destructive) 6%, var(--background));
+  color: var(--foreground);
+}
+
+.warning > svg {
+  color: var(--destructive);
+}
+
+.error {
+  border-color: color-mix(in srgb, var(--destructive) 55%, transparent);
+  background: color-mix(in srgb, var(--destructive) 9%, var(--background));
+  color: var(--foreground);
+}
+
+.error > svg {
+  color: var(--destructive);
+}

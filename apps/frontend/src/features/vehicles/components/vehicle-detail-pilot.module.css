@@ -1,0 +1,375 @@
+.page {
+  min-height: 100vh;
+  padding: 1.25rem 0 3rem;
+  background:
+    radial-gradient(circle at 88% 0%, color-mix(in srgb, var(--primary) 20%, transparent), transparent 24rem),
+    var(--background);
+}
+
+.container {
+  width: min(100% - 2rem, 72rem);
+  margin-inline: auto;
+}
+
+.navigation {
+  display: flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 2.5rem;
+}
+
+.backLink {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.55rem;
+  color: var(--brand-blue);
+  font-weight: 800;
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.2em;
+}
+
+.backLink:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 3px;
+}
+
+.routeLabel,
+.sampleTag {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid color-mix(in srgb, var(--brand-blue) 32%, transparent);
+  border-radius: 999px;
+  padding: 0.35rem 0.7rem;
+  background: color-mix(in srgb, var(--primary) 20%, var(--background));
+  color: var(--brand-blue);
+  font-size: 0.78rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.heading {
+  max-width: 54rem;
+  margin-bottom: 1.5rem;
+}
+
+.eyebrow,
+.cardEyebrow {
+  margin: 0 0 0.35rem;
+  color: var(--brand-blue);
+  font-size: 0.78rem;
+  font-weight: 900;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.heading h1 {
+  max-width: 48rem;
+  margin: 0;
+  font-size: clamp(2rem, 4.5vw, 3.5rem);
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+}
+
+.intro {
+  max-width: 48rem;
+  margin: 1rem 0 0;
+  color: color-mix(in srgb, var(--foreground) 72%, transparent);
+  font-size: clamp(1rem, 1.7vw, 1.15rem);
+  line-height: 1.65;
+}
+
+.demoNotice {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.85rem;
+  margin: 1.5rem 0;
+  border: 1px solid color-mix(in srgb, var(--destructive) 52%, transparent);
+  border-left: 0.35rem solid var(--destructive);
+  border-radius: var(--radius);
+  padding: 1rem 1.15rem;
+  background: color-mix(in srgb, var(--destructive) 7%, var(--background));
+  color: var(--foreground);
+}
+
+.demoNotice > svg {
+  flex: 0 0 auto;
+  color: var(--destructive);
+}
+
+.demoNotice strong {
+  display: block;
+  margin-bottom: 0.25rem;
+  color: var(--destructive);
+  font-size: 0.82rem;
+  letter-spacing: 0.06em;
+}
+
+.demoNotice p,
+.vehicleIdentity p,
+.helperText,
+.bodyText,
+.evidenceList p,
+.footerNote p {
+  margin: 0;
+  line-height: 1.55;
+}
+
+.vehicleCard,
+.card {
+  border: 1px solid color-mix(in srgb, var(--brand-blue) 22%, transparent);
+  border-radius: var(--radius);
+  background: var(--background);
+  box-shadow: 0 0.5rem 1.5rem color-mix(in srgb, var(--brand-blue) 7%, transparent);
+}
+
+.vehicleCard {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.15rem 1.25rem;
+}
+
+.vehicleIcon,
+.sectionIcon {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: calc(var(--radius) - 0.25rem);
+  background: color-mix(in srgb, var(--primary) 24%, var(--background));
+  color: var(--brand-blue);
+}
+
+.vehicleIcon {
+  inline-size: 3.5rem;
+  block-size: 3.5rem;
+}
+
+.vehicleIdentity {
+  min-width: 0;
+  flex: 1;
+}
+
+.vehicleIdentity h2,
+.sectionHeading h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  line-height: 1.25;
+}
+
+.vehicleIdentity p:last-child {
+  margin-top: 0.35rem;
+  color: color-mix(in srgb, var(--foreground) 70%, transparent);
+}
+
+.sampleTag {
+  align-self: flex-start;
+}
+
+.independenceNote {
+  margin: 1rem 0 1.25rem;
+  border-left: 3px solid var(--brand-blue);
+  padding: 0.25rem 0 0.25rem 0.8rem;
+  color: color-mix(in srgb, var(--foreground) 75%, transparent);
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+
+.contentGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.card {
+  min-width: 0;
+  padding: 1.25rem;
+}
+
+.sectionHeading {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.15rem;
+}
+
+.sectionIcon {
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+}
+
+.sectionHeading h2 {
+  font-size: 1.15rem;
+}
+
+.fieldset {
+  min-width: 0;
+  margin: 0 0 1rem;
+  border: 0;
+  padding: 0;
+}
+
+.fieldset legend {
+  margin-bottom: 0.5rem;
+  color: color-mix(in srgb, var(--foreground) 68%, transparent);
+  font-size: 0.86rem;
+  font-weight: 800;
+}
+
+.choiceGroup {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.choiceButton {
+  min-width: 0;
+}
+
+.helperText {
+  margin-top: 0.85rem;
+  color: color-mix(in srgb, var(--foreground) 70%, transparent);
+  font-size: 0.84rem;
+}
+
+.bodyText {
+  margin: 0 0 1rem;
+  color: color-mix(in srgb, var(--foreground) 75%, transparent);
+}
+
+.evidenceList {
+  display: grid;
+  gap: 0.85rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.evidenceList li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+}
+
+.evidenceMarker {
+  flex: 0 0 auto;
+  inline-size: 0.7rem;
+  block-size: 0.7rem;
+  margin-top: 0.35rem;
+  border: 2px solid var(--brand-blue);
+  border-radius: 50%;
+}
+
+.evidenceList strong {
+  display: block;
+  font-size: 0.93rem;
+}
+
+.evidenceList p {
+  margin-top: 0.2rem;
+  color: color-mix(in srgb, var(--foreground) 70%, transparent);
+  font-size: 0.86rem;
+}
+
+.unknownEvidence {
+  border-left: 2px solid var(--destructive);
+  padding-left: 0.65rem;
+}
+
+.unknownEvidence > svg {
+  flex: 0 0 auto;
+  margin-top: 0.12rem;
+  color: var(--destructive);
+}
+
+.footerNote {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  margin-top: 1.25rem;
+  color: color-mix(in srgb, var(--foreground) 73%, transparent);
+  font-size: 0.87rem;
+}
+
+.footerNote > svg {
+  flex: 0 0 auto;
+  color: var(--destructive);
+}
+
+.footerContent {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+@media (max-width: 52rem) {
+  .navigation {
+    margin-bottom: 2rem;
+  }
+
+  .contentGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 34rem) {
+  .page {
+    padding-top: 0.75rem;
+  }
+
+  .container {
+    width: min(100% - 1.25rem, 72rem);
+  }
+
+  .navigation {
+    align-items: flex-start;
+    margin-bottom: 1.5rem;
+  }
+
+  .routeLabel {
+    max-width: 8.5rem;
+    white-space: normal;
+    text-align: center;
+  }
+
+  .heading {
+    margin-bottom: 1.1rem;
+  }
+
+  .vehicleCard {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    padding: 1rem;
+  }
+
+  .vehicleIdentity {
+    flex-basis: calc(100% - 4.5rem);
+  }
+
+  .vehicleIdentity h2 {
+    font-size: 1.08rem;
+  }
+
+  .sampleTag {
+    margin-left: 4.5rem;
+  }
+
+  .card {
+    padding: 1rem;
+  }
+
+  .choiceGroup {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .choiceButton {
+    padding-inline: 0.4rem;
+    font-size: 0.8rem;
+  }
+}

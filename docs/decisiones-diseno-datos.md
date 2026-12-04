@@ -43,6 +43,6 @@
 
 El [diagrama entidad-relación](diagrama-entidad-relacion.md) representa la propuesta de relaciones y atributos, no una migración implementada.
 
-## Pendiente antes del esquema físico
+## Pendiente para evolucionar el esquema físico
 
-Generación y ámbito de identificadores; validaciones de cuentas no acordadas y jurisdicciones de placa; alta y transferencia de propiedad; implementación de autenticación y correo; concurrencia y barrera de reasignación; contratos MQTT y SMS; datos mínimos, condición verificable de eliminación y privacidad de marcas de borrado; almacenamiento de imágenes; proveedores y reglas de reintentos; manejo de respuestas tardías y eliminación de solicitudes de ubicación. El esquema de PostgreSQL, migraciones y pruebas aún no existen.
+Generación y ámbito de identificadores; validaciones de cuentas no acordadas y jurisdicciones de placa; alta y transferencia de propiedad; implementación de autenticación y correo; concurrencia y barrera de reasignación; contratos MQTT y SMS; datos mínimos, condición verificable de eliminación y privacidad de marcas de borrado; almacenamiento de imágenes; proveedores y reglas de reintentos; manejo de respuestas tardías y eliminación de solicitudes de ubicación. Ya existe un esquema Prisma inicial con migraciones versionadas y pruebas de scaffold; esto no implementa ni valida la lógica funcional completa ni resuelve los pendientes anteriores.

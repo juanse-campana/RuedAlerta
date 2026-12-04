@@ -19,6 +19,7 @@ Estos son objetivos de diseño y verificación, no garantías de una implementac
 - Autenticar personas y nodos; verificar en el backend que cada usuario esté autorizado para consultar o modificar el nodo y los datos solicitados.
 - Diseñar credenciales únicas y revocables por nodo, con permisos limitados a sus operaciones y temas MQTT autorizados. El aprovisionamiento, almacenamiento, rotación y revocación están pendientes de definición.
 - Proteger las comunicaciones y restringir el acceso a las interfaces expuestas a internet. Definir expresamente cuáles son públicas; mantener la base de datos y las interfaces de administración privadas por defecto como objetivo de diseño, sujeto al despliegue elegido.
+- Para el WebSocket frontend–backend previsto para el MVP, autenticar la conexión y autorizar los avisos según la propiedad del recurso. Derivar suscripciones de la identidad autenticada; no confiar solo en un `nodeId` proporcionado por el cliente ni incluir credenciales en URLs o logs. El origen permitido, la revalidación de sesión y los límites de conexión/mensajes deben definirse en el contrato antes de implementar.
 - Autorizar y validar los cambios en contactos de emergencia y configuración de alertas; diseñar un registro de auditoría que evite exponer datos sensibles.
 - Mantener credenciales y secretos fuera del código, de los registros y del control de versiones.
 - Proteger las coordenadas, contactos y demás datos personales; definir permisos, retención y eliminación.
@@ -38,4 +39,4 @@ Estos son requisitos de diseño, no controles implementados o validados. Véanse
 
 ## Antes de desplegar
 
-El procedimiento concreto dependerá de las tecnologías y la arquitectura elegidas. Antes de exponer una instalación, se deberá verificar la autenticación y autorización, la protección de comunicaciones, la gestión de secretos, la privacidad de datos y la recuperación ante fallos.
+El procedimiento concreto dependerá de las tecnologías y la arquitectura elegidas. Antes de exponer una instalación, se deberá verificar la autenticación y autorización —incluidas las conexiones y suscripciones WebSocket—, la protección de comunicaciones, la gestión de secretos, la privacidad de datos y la recuperación ante fallos. Los avisos WebSocket no sustituyen los datos persistidos ni garantizan recepción por clientes desconectados; el estado debe poder recuperarse por HTTP/REST.

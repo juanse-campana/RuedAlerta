@@ -1,45 +1,77 @@
 {
-  "version": 2,
   "skills": {
+    "api-and-interface-design": {
+      "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488",
+      "computedHash": "f8cb4ee59fe787bf94bfe40086ca4652d3cb738e16805d10acca2da3b80a001e",
+      "installMode": "copy",
+      "skillPath": "skills/api-and-interface-design/SKILL.md",
+      "source": "addyosmani/agent-skills",
+      "sourceType": "github"
+    },
+    "api-audit": {
+      "commit": "b19875422c1388db8c14d91ba7c1f8343e98c48b",
+      "computedHash": "1ce7aaf1ef0102cd343e182c7746feaeb4317e9398a135396074ce954d57cc32",
+      "installMode": "copy",
+      "skillPath": "skills/api-audit/SKILL.md",
+      "source": "briiirussell/cybersecurity-skills",
+      "sourceType": "github"
+    },
     "api-contract-testing": {
-      "source": "secondsky/claude-skills",
       "commit": "14966c3024f48eea0386eb970b230ea0f4bebd33",
-      "sourceType": "github",
-      "skillPath": "plugins/api-contract-testing/skills/api-contract-testing/SKILL.md",
       "computedHash": "fb7820d2d206c0185bf31e5c1b4767d00ff2c88ec6260c8cf9083f3a6c321cc0",
-      "installMode": "copy"
+      "installMode": "copy",
+      "skillPath": "plugins/api-contract-testing/skills/api-contract-testing/SKILL.md",
+      "source": "secondsky/claude-skills",
+      "sourceType": "github"
     },
     "documentation": {
-      "source": "anthropics/knowledge-work-plugins",
       "commit": "5e504ae11498f2b8daa30d86b7dab97b2ecd8092",
-      "sourceType": "github",
-      "skillPath": "engineering/skills/documentation/SKILL.md",
       "computedHash": "d401429502dcfb37aadfbeddcc3577a9618c393555d305c56821800570dcd1ed",
-      "installMode": "copy"
+      "installMode": "copy",
+      "skillPath": "engineering/skills/documentation/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "nestjs-best-practices": {
+      "commit": "3986e0cede33958e000f959031cbee0cd83c2941",
+      "computedHash": "15dfabf74412bab8e6232cbe111b56048aac496d2f151a08995f305475d82fad",
+      "installMode": "copy",
+      "skillPath": "skills/nestjs-best-practices/SKILL.md",
+      "source": "Kadajett/agent-nestjs-skills",
+      "sourceType": "github"
+    },
+    "observability-and-instrumentation": {
+      "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488",
+      "computedHash": "3720071b84c8ee80bd5649dbc66da14a5a7b94262c672ca56bcb5b7480b463c4",
+      "installMode": "copy",
+      "skillPath": "skills/observability-and-instrumentation/SKILL.md",
+      "source": "addyosmani/agent-skills",
+      "sourceType": "github"
     },
     "security-threat-model": {
-      "source": "openai/skills",
       "commit": "49f948faa9258a0c61caceaf225e179651397431",
-      "sourceType": "github",
-      "skillPath": "skills/.curated/security-threat-model/SKILL.md",
       "computedHash": "6d66f27a8e4353f49264547acf4e541efd835f2e3a2d91f5a43e2104be5bd65e",
-      "installMode": "copy"
+      "installMode": "copy",
+      "skillPath": "skills/.curated/security-threat-model/SKILL.md",
+      "source": "openai/skills",
+      "sourceType": "github"
     },
     "system-design": {
-      "source": "anthropics/knowledge-work-plugins",
       "commit": "5e504ae11498f2b8daa30d86b7dab97b2ecd8092",
-      "sourceType": "github",
-      "skillPath": "engineering/skills/system-design/SKILL.md",
       "computedHash": "af8f7a393dea88bf9f4a4bc2c799ece207f6988436a7eab1f805e5384948b3fd",
-      "installMode": "copy"
+      "installMode": "copy",
+      "skillPath": "engineering/skills/system-design/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
     },
     "write-spec": {
-      "source": "anthropics/knowledge-work-plugins",
       "commit": "5e504ae11498f2b8daa30d86b7dab97b2ecd8092",
-      "sourceType": "github",
-      "skillPath": "product-management/skills/write-spec/SKILL.md",
       "computedHash": "0707e60bcc945c0ce1fd843161065a7bcd906552fb26183b1554b0eef3d1d739",
-      "installMode": "copy"
+      "installMode": "copy",
+      "skillPath": "product-management/skills/write-spec/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
     }
-  }
+  },
+  "version": 2
 }

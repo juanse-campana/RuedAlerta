@@ -1,15 +1,16 @@
 # Inventario de requisitos del backend de RuedAlerta
 
-**Estado:** inventario derivado de la documentación del proyecto. Distingue requisitos documentados de propuestas de diseño; no acredita que el backend esté implementado o validado. Los identificadores `BE-F`, `BE-NF` y `BE-I` organizan este inventario y **no sustituyen** los IDs de la ERS.
+**Estado:** inventario de responsabilidades y requisitos derivados de la documentación del proyecto. Los identificadores `BE-F`, `BE-NF` y `BE-I` organizan este inventario y **no sustituyen** los IDs de la ERS. El estado de cada requisito distingue documentación, propuesta y evidencia de implementación; la presencia de una tabla o migración no demuestra que exista lógica de negocio.
 
 ## 1. Propósito y límites
 
-Este inventario define responsabilidades del backend NestJS/TypeScript en la arquitectura inicial: aplicación monolítica, un broker Mosquitto, PostgreSQL y un frontend Next.js. El frontend consume una API cuyo protocolo/contrato sigue pendiente. El nodo se comunica con el backend a través de MQTT y Mosquitto. El backend valida autorización y persiste datos de aplicación; no se plantea una conexión directa broker–PostgreSQL.
+Este inventario define responsabilidades del backend NestJS/TypeScript en la arquitectura inicial: aplicación monolítica, un broker Mosquitto, PostgreSQL y un frontend Next.js. Para el MVP, frontend y backend usarán HTTP/REST para solicitudes y WebSocket autenticado para avisos asíncronos del servidor al cliente; los contratos detallados siguen pendientes. El nodo se comunica con el backend a través de MQTT y Mosquitto. El backend valida autorización y persiste datos de aplicación; no se plantea una conexión directa broker–PostgreSQL.
 
 ```mermaid
 flowchart LR
-  U[Usuario] -->|HTTP API; WebSocket propuesto para avisos| F[Frontend]
-  F --> B[Backend NestJS]
+  U[Usuario] --> F[Frontend]
+  F -->|HTTP/REST: consultas, cambios y comandos| B[Backend NestJS]
+  B -.->|WebSocket autenticado: avisos en vivo| F
   N[Nodo ESP32] <-->|MQTT| M[Mosquitto]
   M <-->|MQTT| B
   B -->|transacción| DB[(PostgreSQL)]
@@ -17,13 +18,24 @@ flowchart LR
   B --> S[Almacenamiento privado de fotos]
 ```
 
-**Límites:** detección física de eventos e intento SMS corresponden al nodo; MQTT transporta mensajes, pero no prueba que PostgreSQL haya guardado un evento. Para la demo semestral, SMS se simula sobre Wi-Fi: no presentarlo como SMS celular real ni integración operativa con ECU 911. No se contempla un rol de administrador de producto ni un panel administrativo.
+**Límites:** la detección física de eventos y el intento de SMS celular corresponden al nodo; el backend no ejecuta SMS celular. MQTT transporta mensajes, pero no prueba que PostgreSQL haya guardado un evento. Para la demo semestral se simula el comportamiento de SMS sobre Wi-Fi; esa simulación no equivale a SMS celular ni confirma entrega, y no elimina la capacidad de SMS celular prevista para el nodo en el sistema más amplio. No se contempla un rol de administrador de producto ni un panel administrativo. La integración operativa con ECU 911 queda fuera del MVP.
 
 ### Convención de estado
 
+- **Implementado (parcial):** existe código o artefacto versionado para la parte indicada; no implica que la capacidad completa esté implementada, probada o aprobada.
 - **Documentado/confirmado:** requisito o límite presente en documentación vigente; no significa implementado.
 - **Propuesta técnica:** descomposición o verificación sugerida; requiere aceptación antes de convertirse en contrato.
 - **Pendiente:** decisión o parámetro aún no cerrado.
+- **Fuera de alcance:** excluido del MVP; solo puede incorporarse mediante una decisión de alcance explícita.
+
+### Estado de implementación del baseline (3 de diciembre de 2026)
+
+| Elemento | Estado | Evidencia y límite |
+|---|---|---|
+| `GET /api/v1/health` | Implementado (parcial) | El scaffold NestJS devuelve `{ "status": "ok" }`; hay pruebas unitarias y e2e definidas, pero no se ejecutaron en esta Fase 0. No es una API de negocio. |
+| Prisma ORM 7, schema inicial y dos migraciones | Implementado como artefactos | Existen `apps/backend/prisma/schema.prisma` y dos migraciones versionadas. La documentación previa registra aplicación a la base local; el estado de esa instancia no se pudo revalidar en esta revisión porque PostgreSQL no respondió en `127.0.0.1:5432`. |
+| APIs de negocio, autenticación, WebSocket, consumidor MQTT, envío de correo y worker de outbox | Pendiente / no implementado | El código del scaffold solo contiene health, bootstrap y acceso Prisma; no acredita estas capacidades. |
+| `NotificationOutbox` | Modelo y tabla materializados; flujo propuesto y pendiente | Está en el schema y en la migración inicial, pero no hay worker ni políticas aprobadas de destinatarios, reintentos, idempotencia o borrado. Su presencia física no autoriza depender del outbox. |
 
 ## 2. Actores y autorización
 
@@ -35,7 +47,7 @@ flowchart LR
 | Operador de instalación | Despliega y opera la instalación. | Actor operativo, no administrador funcional. CU-09 no justifica API para administrar usuarios. |
 | Contacto / ECU 911 | Destinatarios de intentos de aviso. | No son usuarios de la aplicación; ECU 911 es condicional y no se asume integración real. |
 
-El modelo lógico se detalla en [diseño PostgreSQL](../../../docs/diseno-base-datos.md) y [diagrama ER](../../../docs/diagrama-entidad-relacion.md); no son migraciones ni esquema implementado.
+El modelo lógico se detalla en [diseño PostgreSQL](../../../docs/diseno-base-datos.md) y [diagrama ER](../../../docs/diagrama-entidad-relacion.md); estos documentos no sustituyen el esquema físico ni sus restricciones. Prisma ORM 7 y Prisma Migrate están seleccionados. El schema inicial y dos migraciones sí existen en el repositorio; la aplicación local está registrada en documentación previa, pero no se revalidó en el baseline actual. El diseño de datos mantiene decisiones físicas y funcionales pendientes.
 
 ## 3. Requisitos funcionales
 
@@ -50,7 +62,7 @@ El modelo lógico se detalla en [diseño PostgreSQL](../../../docs/diseno-base-d
 | BE-F-07 | Documentado | Recibir/registrar los tres tipos de evento (movimiento no autorizado, impacto, caída), sin ejecutar detección de sensores en el servidor. Registrar ID estable, tipo, nodo, hora de recepción y hora/ubicación de ocurrencia solo si se conocen con fiabilidad. | CU-05–CU-06; RF-07–RF-09, RF-15, RF-22, RF-35; IE-02 | Probar eventos con y sin hora/ubicación; no inventar valores. Con señales inocuas definidas no debe generarse alerta; la clasificación/umbral corresponde al nodo y sigue pendiente. |
 | BE-F-08 | Documentado | Procesar eventos idempotentemente por identidad de registro/nodo + UUID estable. Publicar ACK de aplicación solo después del commit PostgreSQL; repetir ACK si se reenvía un evento ya persistido, sin duplicar registro ni efectos. | CU-05–CU-06; RF-18, RF-19, RF-35; RN-02–RN-06; RNF-06 | Perder ACK y reenviar el mismo ID: un evento lógico y ACK repetible. Con broker accesible y BD no disponible, no confirmar persistencia. PUBACK no equivale a commit. |
 | BE-F-09 | Documentado; estados pendientes | Autorizar solicitudes de ubicación de nodos propios; registrar solicitud independiente con ID/estado, enviarla al nodo por MQTT y correlacionar respuesta. No mostrar posición antigua como actual. | CU-04, CU-11; RF-05, RF-06, RF-21, RF-33; IE-01/02 | Probar autorizado/no autorizado, respuesta correlacionada, nodo offline y ubicación ausente/antigua. Tiempo máximo, vigencia y respuesta tardía están pendientes. |
-| BE-F-10 | Documentado; canal/proveedor pendientes | Al procesar evento, intentar correo a contactos vigentes y registrar resultado conocido por evento, canal y destinatario. No afirmar entrega sin evidencia. El SMS local/offline corresponde al nodo, no al backend. | CU-07; RF-10–RF-12, RF-31; IE-03/04 | Forzar fallo y verificar resultado conocido sin falso “entregado”; procesar evento tardío y comprobar destinatarios vigentes. Proveedor, reintentos, cancelación e idempotencia pendientes. La demo simula SMS por Wi-Fi; ECU 911 real no está incluido. |
+| BE-F-10 | Documentado; canal/proveedor pendientes | Al procesar evento, el backend intenta correo a contactos vigentes y registra el resultado conocido por evento, canal y destinatario. No afirma entrega sin evidencia. El SMS celular local/offline corresponde al nodo; el backend no lo ejecuta. | CU-07; RF-10–RF-12, RF-31; IE-03/04 | Forzar fallo y verificar resultado conocido sin falso “entregado”; procesar evento tardío y comprobar destinatarios vigentes. Proveedor, reintentos, cancelación e idempotencia pendientes. La demo simula comportamiento SMS sobre Wi-Fi, no SMS celular ni entrega real; ECU 911 operativo está excluido. |
 | BE-F-11 | Documentado | Consultar historial/detalle solo para nodos propios, incluyendo asociación histórica al vehículo e intentos de notificación conocidos. Mantener estado actual conocido y última comunicación, sin exigir historial inicial de conexiones. | CU-02, CU-08; RF-13, RF-17, RF-20, RF-22 | Verificar autorización, consulta vacía y evento tardío; reasignar nodo y comprobar que el evento conserva el vehículo asociado al ocurrir. |
 | BE-F-12 | Documentado | Permitir borrar evento o solicitud de ubicación propia. Al borrar evento, borrar intentos y conservar marcador mínimo anti-reenvío mientras el ID pueda aceptarse. Eventos/solicitudes no tienen TTL automático. | CU-11; RF-21, RF-27, RF-33 | Borrar evento y reenviarlo: no recrear ni duplicar efectos; denegar operación cruzada. Criterio de retiro seguro del marcador pendiente. |
 | BE-F-13 | Documentado; recuperación avanzada fuera/pendiente | Tramitar eliminación de cuenta como trabajo persistente; al confirmarse, bloquear acciones/procesamiento, intentar revocación MQTT y completar desvinculación/borrado solo tras confirmación. | CU-12; RF-30, RF-34; RNF-04/05 | Con broker inaccesible, estado permanece pendiente y no afirma revocación; luego retomar y completar al confirmarse. Respaldos/fallos permanentes quedan fuera del MVP o pendientes. |
@@ -71,19 +83,44 @@ El modelo lógico se detalla en [diseño PostgreSQL](../../../docs/diseno-base-d
 
 | ID | Estado | Frontera/responsabilidad | Trazabilidad | Pendientes |
 |---|---|---|---|---|
-| BE-I-01 Frontend–backend | Documentado, contrato pendiente | Exponer API de funciones de usuario; validar identidad/propiedad en cada solicitud. | IE-01; CU-01–04, CU-08, CU-10–12 | REST/versionado, DTOs, errores, paginación y posible WebSocket push. Ver [inventario de endpoints](inventario-endpoints-backend.md). |
+| BE-I-01 Frontend–backend | Transporte decidido para MVP; contrato pendiente | Exponer HTTP/REST para consultas, CRUD y comandos; emitir por WebSocket autenticado cambios asíncronos visibles al propietario. Persistir el estado antes del push y recuperar por REST el estado canónico. | IE-01; CU-01–04, CU-08, CU-10–12 | Paths/versionado, DTOs, errores, paginación, handshake, autorización de suscripciones, esquema de mensajes y límites. Ver [inventario de endpoints](inventario-endpoints-backend.md). |
 | BE-I-02 Backend–Mosquitto–nodo | Documentado | Backend procesa mensajes MQTT de nodos; broker transporta, no escribe directamente en DB. | IE-02; RD-01/02; RF-18–RF-21, RF-29–RF-31 | Temas, payloads, versión, QoS, sesión, ACL y ACK de aplicación. |
-| BE-I-03 Backend–PostgreSQL | Documentado, esquema físico pendiente | Backend persiste usuarios/sesiones, vehículos, nodos/asignaciones, contactos, eventos, solicitudes y resultados de intentos. | RD-02; RF-01–RF-35 | Migraciones, ORM/SQL, índices y transacciones concretas. |
+| BE-I-03 Backend–PostgreSQL | Artefactos del esquema inicial implementados; aplicación local registrada pero no revalidada; lógica de negocio pendiente | El backend accede a PostgreSQL mediante Prisma ORM 7 y gestionará cambios de esquema con Prisma Migrate. El baseline físico incluye usuarios/sesiones, vehículos, nodos/asignaciones, contactos, eventos, solicitudes, intentos y una tabla `notification_outbox` provisional. | RD-02; RF-01–RF-35 | Hay dos migraciones versionadas. La aplicación a la base local consta en documentación previa; no se pudo comprobar su estado actual en esta revisión. Faltan validación de negocio, privilegios de producción y procedimiento de despliegue. La inclusión/uso funcional del outbox sigue pendiente. |
 | BE-I-04 Correo/objetos | Documentado, proveedores pendientes | Intentar email; mantener fotos fuera de PostgreSQL y bajo acceso privado. | IE-03; RF-10–RF-12, RF-26, RF-31; SECURITY.md | Proveedor, resultado, acceso privado y compensación de fallos. |
-| BE-I-05 SMS/ECU 911 | Límite confirmado | SMS real se prevé en nodo celular fuera de la demo; simulación semestral por Wi-Fi. ECU 911 condicional/no operativo en demo. | IE-03/04; CU-07; RF-10 | No abrir integración real sin decisión de alcance, canal e infraestructura. |
+| BE-I-05 SMS/ECU 911 | SMS celular: responsabilidad del nodo; simulación Wi-Fi para la demo; ECU 911 operativo excluido | El backend no ejecuta SMS celular. La capacidad de SMS celular sigue perteneciendo al nodo en el sistema más amplio y depende de módem, SIM, servicio y cobertura. La demo simula el comportamiento de SMS sobre Wi-Fi; no equivale a SMS celular ni demuestra entrega. | IE-03/04; CU-07; RF-10 | No abrir integración real con ECU 911 sin decisión de alcance, canal e infraestructura. |
 
 ## 6. Fuera de alcance y decisiones pendientes
 
-Fuera del backend funcional del MVP: administración de usuarios ajenos, compartir nodos, lecturas continuas de sensores, detección de umbrales en servidor, integración SMS celular/ECU 911 real en la demo, escritura directa broker→DB, TTL de eventos/solicitudes y garantía de entrega de notificaciones.
+Fuera del backend funcional del MVP: administración de usuarios ajenos, compartir nodos, lecturas continuas de sensores, detección de umbrales en servidor, ejecución de SMS celular desde el backend, integración operativa con ECU 911, escritura directa broker→DB, TTL de eventos/solicitudes y garantía de entrega de notificaciones. El intento SMS celular sigue siendo responsabilidad del nodo en el sistema más amplio; para la demo semestral se simula el comportamiento de SMS sobre Wi-Fi, sin sustituir esa capacidad ni implicar entrega celular. La arquitectura mantiene el backend monolítico NestJS, PostgreSQL/Prisma, Mosquitto, HTTP/REST más WebSocket autenticado para avisos y MQTT entre nodo, broker y backend.
 
-Antes de implementar, cerrar: (1) contrato HTTP/WS, errores, paginación, límites e idempotencia; (2) protección/rotación/revocación de tokens; (3) aprovisionamiento y transferencia de nodos; (4) MQTT topics, QoS, sesión, payload y ACK; (5) estados de conectividad, sincronización y ubicación tardía; (6) email, reintentos y fotos privadas; (7) criterios cuantitativos RNF-01–03, observabilidad y operación; (8) necesidad de WebSocket frente a polling.
+Antes de congelar los contratos de Fase 1, cerrar las decisiones que afectan a cada interfaz: sesiones/refresh y autenticación WebSocket; identidad, prueba de posesión y reaprovisionamiento de nodos; contrato MQTT y ACK de aplicación; barrera de reasignación; identidad y retiro de marcadores de eventos borrados; precisión de coordenadas; timeout, vigencia y respuestas tardías de ubicación; y método de carga/acceso privado a fotos. La decisión del proveedor de correo puede abstraerse, pero expiración, anti-enumeración y semántica de resultados deben definirse para congelar los flujos de autenticación y avisos. Ver recomendaciones aún pendientes en el [plan de desarrollo](plan-desarrollo-backend.md#decisiones-de-entrada-que-deben-cerrarse). El outbox bloquea su propio diseño de notificaciones, no los contratos generales; los umbrales RNF bloquean criterios de aceptación cuantitativos, no el formato de los mensajes. No se promete replay durable ni recepción del push cuando el cliente esté desconectado.
 
-## 7. Fuentes
+## 7. Matriz de trazabilidad CU/ERS → backend → interfaz → prueba
+
+Las interfaces indicadas son las propuestas del [inventario de endpoints](inventario-endpoints-backend.md), no rutas aprobadas. Los criterios de verificación describen lo que se debe probar; ninguno se declara ejecutado por esta Fase 0.
+
+| CU / ERS | Requisitos backend | Interfaz candidata (propuesta) | Prueba / estado de evidencia |
+|---|---|---|---|
+| CU-01 Acceso; RF-01, RF-23, RF-34 | BE-F-01; BE-NF-01; BE-I-01 | REST de registro, verificación, sesión, recuperación y `/me`; WebSocket requiere sesión válida. | Probar cuenta verificada/no verificada, login, renovación, recuperación, logout y anti-enumeración. Pendiente; sin ejecución. |
+| CU-02 Nodos; RF-02, RF-03, RF-16, RF-20; RN-07 | BE-F-02/03/11; BE-NF-01/05; BE-I-01/02 | REST `GET /nodes`, `GET /nodes/{nodeId}` y registro propuesto; MQTT para identidad/estado; WS `node.connectivity.changed`. | Probar aislamiento A/B, prueba de posesión y estado conocido sin inferir persistencia. Pendiente; vinculación y contrato MQTT no definidos. |
+| CU-03 Contactos; RF-04, RF-28, RF-29, RF-32 | BE-F-06; BE-NF-01/02/05; BE-I-01/02 | REST CRUD y selección de contactos; MQTT sync/confirmación; WS `contacts.synchronization.changed`. | Probar propiedad, duplicados, selección vacía y nodo offline; solo “aplicado” tras confirmación. Pendiente; sin ejecución. |
+| CU-04 Ubicación; RF-05, RF-06, RF-21, RF-33 | BE-F-09/12; BE-NF-05; BE-I-01/02 | REST `POST/GET /location-requests`; MQTT solicitud/respuesta; WS `location.request.updated`. | Probar solicitud autorizada, offline, timeout y respuesta tardía; no presentar ubicación antigua como actual. Pendiente; tiempos/estados por decidir. |
+| CU-05/06 Eventos; RF-07–09, RF-15, RF-18/19, RF-22, RF-35; RN-02–RN-06 | BE-F-07/08; BE-NF-03/05; BE-I-02 | MQTT evento y ACK de aplicación; REST historial/detalle; WS `event.registered` tras commit. | Probar ID repetido, ACK perdido y DB caída; el ACK de aplicación solo sigue al commit. Pendiente; sin ejecución. |
+| CU-07 Avisos; RF-10–12, RF-31; IE-03/04 | BE-F-10; BE-NF-02/03/05; BE-I-02/04/05 | Backend: correo. Nodo: intento SMS celular en el sistema más amplio; la demo simula comportamiento SMS sobre Wi-Fi. REST de intentos; MQTT para resultados del nodo; WS `notification.attempt.updated`. | Probar resultados conocidos, fallos y reintentos sin declarar entrega; la simulación no equivale a SMS celular. ECU 911 operativo excluido. Pendiente; sin ejecución. |
+| CU-08 Historial; RF-13, RF-22 | BE-F-11; BE-NF-01/05; BE-I-01/02 | REST historial/detalle e intentos; WS `event.registered` como aviso. | Probar autorización del propietario, historial vacío y asociación histórica. Pendiente; sin ejecución. |
+| CU-09 Operación; RF-14, RO-03 | BE-F-14; BE-NF-06 | `GET /api/v1/health` está implementado como health del scaffold; health/readiness adicionales y guía de instalación/operación son propuestas. | Existe prueba de health en el repositorio, no ejecutada en esta Fase 0; despliegue/readiness quedan pendientes. |
+| CU-10 Vehículos y reasignación; RF-17, RF-24–26 | BE-F-03/04/05; BE-NF-01/02; BE-I-01/04 | REST de vehículos, catálogo, fotos y asignaciones; MQTT para barrera de reasignación. | Probar propiedad, historial, modelo-marca, privacidad de fotos y barrera. Pendiente; proveedor/fotos y protocolo de transición sin cerrar. |
+| CU-11 Borrados; RF-21, RF-27, RF-33 | BE-F-12; BE-NF-02/03/05; BE-I-01/02 | REST para eliminar evento/solicitud; marcador y control de reenvío en persistencia/MQTT. | Probar no recreación del evento y resultado de respuesta tardía; pendiente el ámbito y la prueba de retiro del marcador. |
+| CU-12 Cuenta; RF-30, RF-34 | BE-F-01/13; BE-NF-01/02; BE-I-01/02 | REST para iniciar/consultar eliminación; MQTT para revocación; WS `account.deletion.updated`. | Probar bloqueo, broker inaccesible, reintento y confirmación antes de completar; pendiente; sin ejecución. |
+| RNF-01–03 Rendimiento/capacidad | BE-NF-04 (solo la parte correspondiente al backend) | Medición de latencia/capacidad por componente; la arquitectura completa incluye nodo, broker, backend y servicios externos. | Umbrales, carga y método de medición pendientes; no se declara cumplimiento. |
+| RNF-04 Seguridad | BE-NF-01 | Autenticación/autorización de backend y credenciales/ACL MQTT según la frontera aplicable. | Mecanismos y pruebas concretas pendientes; no validado. |
+| RNF-05 Privacidad | BE-NF-02 | Datos personales, coordenadas, fotos y registros que el backend almacena o sirve. | Acceso, retención y borrado verificables pendientes. |
+| RNF-06 Confiabilidad | BE-NF-03/05 (aspectos de persistencia, duplicados y estados veraces) | MQTT ACK de aplicación, persistencia backend, reintentos y estado observado. | Criterios de fallo y pruebas de confiabilidad pendientes; no ejecutados. |
+| RNF-07 Usabilidad | **Responsable principal: frontend.** El backend solo aporta estados/datos veraces vía BE-NF-05 cuando un flujo concreto los expone; RNF-07 no se asigna en bloque a BE-NF-01–06. | Accesibilidad y facilidad de uso de la interfaz pertenecen al frontend; el contrato backend solo debe evitar respuestas/estados que induzcan a error. | Perfiles y criterios observables de usabilidad/accesibilidad siguen pendientes en la ERS; no se declara resultado backend. |
+
+**Otros vínculos transversales:** IE-01 → BE-I-01; IE-02/RD-01 → BE-I-02; IE-03 → BE-F-10 y BE-I-04/05; IE-04 es condicional y no autoriza integración operativa con ECU 911. RD-02 describe el stack del sistema y se refleja en las integraciones; RD-03 es una restricción de proyecto, no una capacidad backend. RO-01/02 son objetivos de validación y seguridad de pruebas. **CU-09/RF-14/RO-03 se mapean a BE-F-14 y BE-NF-06** (guía, instalación, operación y señales de salud). No se asigna BE-I-03 a ese flujo salvo que una operación concreta de readiness o migración forme parte de la aceptación.
+
+## 8. Fuentes
 
 - [Casos de uso](../../../docs/casos-de-uso.md) — CU-01–CU-12.
 - [ERS](../../../docs/requisitos-ieee830.md) — IE-01–IE-04, RF-01–RF-35, RNF-01–RNF-07, RD-01–RD-03, RO-01–RO-03.

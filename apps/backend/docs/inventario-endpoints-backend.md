@@ -1,20 +1,22 @@
 # Inventario propuesto de endpoints del backend
 
-**Estado:** propuesta inicial para revisión; no es contrato aprobado ni rutas implementadas. La arquitectura establece una API entre frontend y backend, pero no cierra su protocolo ni formato. Los métodos, rutas bajo `/api/v1` y el canal `/ws` son sugerencias a validar.
+**Estado:** inventario propuesto; no describe rutas de negocio implementadas ni un contrato completo aprobado. Para el MVP se decidió usar HTTP/REST y WebSocket entre frontend y backend. Los métodos, rutas bajo `/api/v1`, el canal `/ws`, los DTOs y el esquema de mensajes siguen siendo sugerencias a validar.
 
-## 1. Regla de transporte recomendada
+**Baseline de implementación:** la única ruta del backend actualmente implementada es `GET /api/v1/health`, que devuelve `{ "status": "ok" }`. Las operaciones de negocio y mensajes de este inventario siguen pendientes; la ruta de health no es una operación funcional del producto.
 
-- **HTTP/REST:** consultas, altas, cambios, borrados y comandos iniciados por el usuario. La respuesta indica aceptación/resultado del backend; no significa que un nodo desconectado ya aplicó el cambio.
-- **WebSocket:** opcional para recibir notificaciones asíncronas del backend cuando una operación previamente iniciada cambie de estado. No reemplaza las rutas HTTP ni es fuente de verdad.
+## 1. Decisión de transporte para el MVP
+
+- **HTTP/REST:** canal obligatorio de solicitud/respuesta para consultas, altas, cambios, borrados y comandos iniciados por el usuario. La respuesta indica aceptación/resultado del backend; no significa que un nodo desconectado ya aplicó el cambio. También se usa para cargar el estado canónico y resincronizar la interfaz.
+- **WebSocket:** canal autenticado, incluido en el MVP, para avisos asíncronos del backend al frontend cuando cambie un estado visible, especialmente eventos/alertas, conectividad de nodos, solicitudes de ubicación y resultados de intentos de notificación. No reemplaza las rutas HTTP ni es fuente de verdad.
 - **MQTT:** comunicación entre nodo, Mosquitto y backend; no es un endpoint para el frontend. El backend persiste el evento y solo luego manda ACK de aplicación.
 
-**Recomendación para el MVP:** HTTP/REST es la interfaz obligatoria. Usar WebSocket solo si se confirma que las actualizaciones en vivo son necesarias; mientras tanto, el frontend puede consultar por HTTP (polling), con menor inmediatez y más solicitudes. No hay requisitos de latencia que hoy obliguen WebSocket.
+**Semántica de entrega:** el backend persiste primero el cambio y después emite el aviso WebSocket al propietario autorizado. La emisión es transitoria y no garantiza recepción cuando el cliente está desconectado; no se promete replay durable. Al conectarse o reconectarse, el frontend recupera por HTTP/REST el estado/historial canónico. Un aviso nunca equivale por sí solo a confirmación de entrega de SMS o correo.
 
 ```mermaid
 flowchart LR
   U[Usuario] --> F[Frontend Next.js]
   F -->|HTTP REST: consultas y comandos| B[Backend NestJS]
-  B -.->|WebSocket push opcional| F
+  B -.->|WebSocket: avisos asíncronos| F
   N[Nodo ESP32] <-->|MQTT| M[Mosquitto]
   M <-->|MQTT interno| B
   B -->|commit transaccional| DB[(PostgreSQL)]
@@ -74,22 +76,37 @@ flowchart LR
 | Consultar solicitud/respuesta | `GET /api/v1/location-requests/{requestId}` | Propietario | CU-04; RF-05, RF-06, RF-21 | Estado y momento de obtención conocidos; respuesta tardía pendiente. |
 | Borrar solicitud/respuesta | `DELETE /api/v1/location-requests/{requestId}` | Propietario | CU-11; RF-21, RF-33 | Solo propia; comportamiento ante respuesta tardía pendiente. |
 
+### 3.1 Transporte por operación
+
+Todas las rutas de la sección 3 se invocan por **HTTP/REST**. WebSocket no sustituye una ruta de lectura o escritura: se usa en los flujos siguientes para avisar al frontend de cambios asíncronos, evitando polling periódico. Las rutas REST siguen siendo necesarias para iniciar la acción, consultar el estado actual y recuperar datos tras una desconexión. Las rutas no listadas en esta tabla son **HTTP/REST únicamente** para el MVP.
+
+| Rutas REST relacionadas | Uso de HTTP/REST | Aviso WebSocket complementario |
+|---|---|---|
+| `GET /api/v1/nodes`; `GET /api/v1/nodes/{nodeId}` | Cargar la lista y el estado conocido del nodo. | `node.connectivity.changed` cuando cambia la conectividad observada; el frontend actualiza el indicador mientras está conectado. |
+| `GET /api/v1/nodes/{nodeId}/events`; `GET /api/v1/events/{eventId}` | Cargar historial y detalle persistidos. | `event.registered` avisa que hay un evento nuevo persistido; el frontend puede volver a consultar el historial o detalle por REST. |
+| `GET /api/v1/events/{eventId}/notification-attempts` | Consultar resultados conocidos de avisos. | `notification.attempt.updated` avisa de un cambio de estado conocido; no confirma por sí solo que correo o SMS se haya entregado. |
+| `PUT /api/v1/nodes/{nodeId}/emergency-contacts`; `GET /api/v1/nodes/{nodeId}/contact-synchronization` | Guardar la selección y consultar el estado deseado/aplicado. | `contacts.synchronization.changed` informa una confirmación o un estado aún pendiente del nodo; el cambio de contactos se inicia por REST. |
+| `POST /api/v1/nodes/{nodeId}/location-requests`; `GET /api/v1/nodes/{nodeId}/location-requests`; `GET /api/v1/location-requests/{requestId}` | Iniciar la solicitud y consultar lista/estado/respuesta persistidos. | `location.request.updated` avisa que llegó una respuesta o se conoce una indisponibilidad; el backend entrega la solicitud al nodo por MQTT. |
+| `POST /api/v1/me/account-deletion-requests`; `GET /api/v1/me/account-deletion-requests/current` | Iniciar y consultar el proceso. | `account.deletion.updated` puede avisar mientras la sesión siga autorizada y el canal permanezca activo; la consulta REST debe seguir disponible mediante un mecanismo seguro. |
+
+**HTTP/REST únicamente:** autenticación y sesiones, perfil, registro y reasignación de nodos, vehículos, marcas/modelos, fotos, operaciones CRUD de contactos, eliminación de eventos y solicitudes, y endpoints operativos. La reasignación sigue por REST porque todavía no se definió un evento WebSocket para su transición.
+
 Las acciones del usuario inician por HTTP. Una respuesta HTTP de “guardado” no debe significar que nodo offline ya sincronizó contactos o completó una solicitud de ubicación; el backend comunica estados observados.
 
-## 4. WebSocket propuesto para push
+## 4. WebSocket de avisos para el MVP
 
-**Propuesta opcional:** canal autenticado `/ws` del backend al frontend para informar cambios en datos visibles al usuario. El servidor filtra por propietario. Las operaciones de lectura/escritura siguen en HTTP. No aceptar suscripciones arbitrarias basadas solo en un ID de nodo.
+**Decisión:** incluir un canal autenticado `/ws` del backend al frontend para informar cambios en datos visibles al usuario. El servidor determina y filtra los recursos a partir de la identidad autenticada y su autorización de propietario. Las operaciones de lectura/escritura siguen en HTTP/REST. No aceptar suscripciones arbitrarias basadas solo en un ID de nodo.
 
-| Mensaje de servidor propuesto | Propósito | Trazabilidad | Límite |
+| Mensaje de servidor previsto | Propósito | Trazabilidad | Límite |
 |---|---|---|---|
 | `event.registered` | Nuevo evento persistido disponible en historial | CU-05–CU-08; RF-13, RF-19, RF-22 | Enviar solo después de commit. |
 | `node.connectivity.changed` | Cambio conocido de conexión/última comunicación | CU-02; RF-20, RN-07 | No implica eventos persistidos ni avisos entregados. |
 | `contacts.synchronization.changed` | Nodo confirma lista o sigue pendiente | CU-03; RF-29 | “Aplicada” solo tras confirmación correspondiente. |
 | `location.request.updated` | Solicitud recibió respuesta o indisponibilidad | CU-04; RF-05, RF-06, RF-21 | Puede dirigir a leer detalle REST; ubicación con hora explícita. |
-| `notification.attempt.updated` | Resultado conocido de intento de email/SMS simulado | CU-07; RF-12, RF-31 | Nunca afirmar “entregado” sin evidencia. |
+| `notification.attempt.updated` | Resultado de los intentos de correo ejecutados por el backend y estado de los intentos SMS reportado por el nodo; la simulación de comportamiento SMS sobre Wi-Fi se limita a la demo semestral. | CU-07; RF-12, RF-31 | No afirmar “entregado” sin evidencia; la simulación por Wi-Fi no equivale a SMS celular ni confirma entrega. |
 | `account.deletion.updated` | Estado de eliminación persistente cambió | CU-12; RF-30 | Consultar estatus después del bloqueo requiere mecanismo seguro aún pendiente. |
 
-**Por decidir:** si WebSocket se incluye en MVP; autenticación del handshake sin token en URL/logs; esquema de eventos, autorización/revalidación, suscripción, heartbeat, orden, reconexión/replay, límites y resync. Propuesta de recuperación: reconectar y volver a cargar el estado actual por REST. Si no se cierra, mantener REST + polling y no considerar push como requisito de aceptación.
+**Detalles por cerrar antes de implementar:** transporte exacto de credenciales en el handshake (sin credenciales en URL ni logs), esquema/envelope con IDs estables, marcas de tiempo y correlación, autorización/revalidación de sesión, heartbeat, límites de conexiones/mensajes y manejo de reconexión. La recuperación de estado se hace mediante HTTP/REST; replay durable no forma parte de la decisión del MVP.
 
 WebSocket se limita a avisos asíncronos: para CRUD, validaciones y resultado inmediato HTTP es más simple; usar WebSocket para todo obliga a construir correlación, errores y protocolo redundante.
 
@@ -108,18 +125,18 @@ No definir nombres de tópicos/QoS aquí: corresponden al contrato MQTT y seguri
 
 ## 6. Endpoints operativos propuestos
 
-Como apoyo a CU-09/RF-14 y RO-03 se pueden considerar `GET /health/live` y `GET /health/ready`. Son propuesta operativa, no rutas aprobadas ni endpoints de administración. Liveness comprueba el proceso; readiness podría evaluar dependencias según el despliegue. Exposición, autenticación y datos devueltos deben decidirse; nunca incluir secretos, hostnames internos o PII.
+Como apoyo a CU-09/RF-14 y RO-03 se pueden considerar `GET /health/live` y `GET /health/ready`. Son propuesta operativa, no rutas aprobadas ni endpoints de administración; no deben confundirse con el `GET /api/v1/health` del scaffold, que sí está implementado. Liveness comprueba el proceso; readiness podría evaluar dependencias según el despliegue. Exposición, autenticación y datos devueltos deben decidirse; nunca incluir secretos, hostnames internos o PII.
 
 ## 7. Decisiones previas a congelar contrato
 
-1. Confirmar REST/polling solamente o REST + WebSocket; definir qué significa “actualización en vivo”.
+1. Congelar los paths/métodos REST y el contrato de mensajes WebSocket; definir qué cambios constituyen una actualización en vivo.
 2. Aprobar paths, métodos, versión, DTOs, estados HTTP, envelope de error, paginación, límites y rate-limits.
 3. Cerrar mecanismo de sesión/tokens, CSRF si aplica, revocación y anti-enumeración.
 4. Resolver aprovisionamiento/vinculación, autorización y barrera de reasignación antes de habilitar esas operaciones.
 5. Cerrar MQTT y correlación con las respuestas HTTP/WebSocket.
 6. Definir estados/transiciones de evento, ubicación, sync, notificaciones y eliminación de cuenta.
 7. Decidir protección/carga de fotos y coordenadas, logging seguro y política de retención.
-8. Definir WebSocket auth, replay/reconnect y recuperación; mientras tanto usar REST como fuente de verdad.
+8. Cerrar autenticación, autorización y límites del WebSocket, así como heartbeat y reconexión; mantener HTTP/REST como fuente de verdad y resincronización.
 
 ## 8. Fuentes
 
@@ -130,5 +147,5 @@ Como apoyo a CU-09/RF-14 y RO-03 se pueden considerar `GET /health/live` y `GET 
 - [UI/UX frontend](../../frontend/docs/ui-ux.md) — propuesta de pantallas/estados, no contrato.
 - [Requisitos del nodo](../../node/docs/requisitos-nodo.md).
 
-La clasificación HTTP/REST, WebSocket y MQTT es una recomendación, no decisión aprobada por la ERS. No implica rutas implementadas. Debe revisarse junto con el inventario de requisitos antes de crear OpenAPI o código.
+La decisión del proyecto para el MVP es HTTP/REST más WebSocket en la comunicación frontend–backend y MQTT en la comunicación nodo–broker–backend. Esta decisión no aprueba rutas, payloads ni código implementado, y aún debe reflejarse en la ERS antes de congelar OpenAPI o desarrollar el contrato.
 

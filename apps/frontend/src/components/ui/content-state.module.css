@@ -1,0 +1,75 @@
+.state {
+  --state-border: color-mix(in srgb, var(--foreground) 22%, transparent);
+  --state-surface: color-mix(in srgb, var(--foreground) 4%, var(--background));
+  --state-accent: var(--foreground);
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.7rem;
+  border: 1px solid var(--state-border);
+  border-radius: calc(var(--radius) - 0.15rem);
+  padding: 1rem;
+  background: var(--state-surface);
+  color: var(--foreground);
+}
+
+.withIcon {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+
+.neutral {
+  --state-border: color-mix(in srgb, var(--foreground) 22%, transparent);
+  --state-surface: color-mix(in srgb, var(--foreground) 4%, var(--background));
+  --state-accent: var(--foreground);
+}
+
+.info {
+  --state-border: color-mix(in srgb, var(--brand-blue) 32%, transparent);
+  --state-surface: color-mix(in srgb, var(--primary) 18%, var(--background));
+  --state-accent: var(--brand-blue);
+}
+
+.warning {
+  --state-border: color-mix(in srgb, var(--destructive) 35%, transparent);
+  --state-surface: color-mix(in srgb, var(--destructive) 6%, var(--background));
+  --state-accent: var(--destructive);
+}
+
+.error {
+  --state-border: color-mix(in srgb, var(--destructive) 55%, transparent);
+  --state-surface: color-mix(in srgb, var(--destructive) 9%, var(--background));
+  --state-accent: var(--destructive);
+}
+
+.icon {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 0.1rem;
+  color: var(--state-accent);
+}
+
+.icon > svg {
+  flex: 0 0 auto;
+}
+
+.content {
+  min-width: 0;
+}
+
+.title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.description {
+  margin-top: 0.2rem;
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+.action {
+  margin-top: 0.75rem;
+}

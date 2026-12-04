@@ -12,7 +12,7 @@ Nodos de bicicletas y motocicletas
     Eclipse Mosquitto (uno)
           ↕ MQTT
  Backend NestJS/TypeScript ↔ PostgreSQL
-          ↕ API
+          ↕ HTTP/REST; WebSocket push al frontend
       Frontend Next.js
           ↕
        Usuarios
@@ -24,10 +24,10 @@ El correo, la red celular para SMS, el almacenamiento externo de imágenes y ECU
 
 - **Backend:** NestJS con TypeScript, organizado inicialmente como un monolito.
 - **Frontend:** Next.js con TypeScript y App Router, inicializado en `apps/frontend/`. Los detalles de implementación se definirán más adelante.
-- **Base de datos:** PostgreSQL.
+- **Persistencia backend:** PostgreSQL, con Prisma ORM para el acceso a datos y Prisma Migrate para migraciones versionadas.
 - **Broker MQTT:** Eclipse Mosquitto.
 
-El frontend está inicializado; el backend, el broker y la base de datos aún no están implementados en el repositorio. El mecanismo de despliegue continúa pendiente.
+El frontend y el esqueleto del backend están inicializados. El backend tiene un esquema Prisma inicial y migraciones versionadas; estas se aplicaron a la base local de desarrollo `ruedalerta_dev` en PostgreSQL 17.0. La API de negocio y el broker aún no están implementados. La versión PostgreSQL y los procedimientos de despliegue para otras instalaciones siguen pendientes.
 
 ## Responsabilidades
 
@@ -35,8 +35,8 @@ El frontend está inicializado; el backend, el broker y la base de datos aún no
 |---|---|
 | Nodo | Detectar eventos, persistirlos y comunicarse por MQTT mediante Wi-Fi; intentará SMS mediante módem y red celular independientes del broker. El hardware celular aún no está seleccionado. |
 | Broker | Distribuir mensajes MQTT entre nodos y backend; autenticar y restringir acceso a temas según la implementación elegida. |
-| Backend | Gestionar usuarios, vinculación y permisos de nodos, procesar eventos, solicitudes de ubicación y notificaciones, y ofrecer una API al frontend. |
-| Base de datos | Almacenar usuarios, nodos, asociaciones, contactos, eventos y estados necesarios; esquema y políticas de retención distintas de eventos pendientes. |
+| Backend | Gestionar usuarios, vinculación y permisos de nodos, procesar eventos, solicitudes de ubicación y notificaciones, y ofrecer HTTP/REST y WebSocket autenticado al frontend. |
+| Base de datos | Almacenar usuarios, nodos, asociaciones, contactos, eventos y estados necesarios. Existe un esquema inicial en Prisma; políticas operativas, despliegue y límites de retención distintos de los eventos quedan pendientes. |
 | Frontend | Permitir gestionar nodos y contactos, solicitar ubicación y consultar eventos y alertas autorizados. |
 
 El backend es el consumidor previsto de los mensajes y responsable de persistir los datos de aplicación; no se ha decidido una conexión directa broker-base de datos. Node-RED y los componentes de sensores del planteamiento original son alternativas por evaluar, no partes obligatorias de este diseño.
@@ -53,12 +53,12 @@ El backend es el consumidor previsto de los mensajes y responsable de persistir 
 |---|---|---|
 | Nodo ↔ broker | MQTT a través de una red disponible | El nodo publica eventos y recibe solicitudes. Cada nodo tendrá identidad y credenciales propias revocables; los temas, versión de MQTT, QoS y política de sesión están pendientes. |
 | Broker ↔ backend | MQTT | El backend consume eventos y publica solicitudes. La correlación usa el ID de solicitud; los eventos se deduplican por nodo e ID de evento. Formatos y validación detallada están pendientes. |
-| Frontend ↔ backend | API; protocolo y contrato por definir | El backend deberá comprobar la identidad y permisos; ocultar datos en la interfaz no constituye autorización. |
-| Backend ↔ PostgreSQL | Conexión de aplicación a base de datos | El backend es responsable previsto de persistir datos; esquema, migraciones y política de retención aún no están definidos. |
+| Frontend ↔ backend | HTTP/REST para consultas, CRUD y comandos; WebSocket autenticado para avisos asíncronos del backend al frontend | Decisión de transporte para el MVP. HTTP/REST sigue siendo la vía de solicitud/respuesta y la fuente para recuperar el estado canónico. WebSocket comunica cambios útiles en vivo —eventos persistidos, conectividad del nodo, ubicación y resultados conocidos de avisos—, pero no garantiza entrega cuando el frontend está desconectado. Al reconectar, el frontend vuelve a consultar por HTTP/REST. El estado se persiste antes de emitir; esquema de mensajes, detalle del handshake, autorización de suscripciones y límites quedan por cerrar. |
+| Backend ↔ PostgreSQL | Prisma ORM para el acceso a datos; Prisma Migrate para cambios de esquema versionados | El esquema Prisma inicial y sus migraciones están implementados y aplicados localmente. PostgreSQL 17.0 es la instancia local usada; la versión objetivo de despliegue, los privilegios de producción, retención y recuperación siguen pendientes. |
 | Backend ↔ canales externos | Correo y almacenamiento de imágenes por definir | El backend intentará correos y controlará acceso a fotos privadas; proveedores y confirmación de entrega están pendientes. |
 | Nodo ↔ red móvil | SMS mediante módem y SIM por seleccionar | Intentará SMS a contactos locales para los tres eventos; cobertura y servicio necesarios, sin garantía de entrega. |
 
-Estas interfaces describen el diseño previsto: no implican que existan contratos implementados ni garantías de entrega. Los requisitos relacionados se encuentran en la [ERS](docs/requisitos-ieee830.md).
+Estas interfaces describen el diseño previsto: no implican que existan contratos implementados ni garantías de entrega. WebSocket no sustituye HTTP/REST ni el almacenamiento persistente. MQTT se reserva para la comunicación nodo–broker–backend; el frontend no se conecta directamente a Mosquitto. Los requisitos relacionados se encuentran en la [ERS](docs/requisitos-ieee830.md).
 
 ## Datos y permisos previstos
 
@@ -135,4 +135,4 @@ Un único broker, backend y base de datos simplifican el despliegue, pero cada u
 | `apps/node/` | Firmware, simulación y recursos del nodo físico según se definan. |
 | `docs/` | Problemática, casos de uso y documentación de producto. |
 
-El frontend contiene un proyecto inicial de Next.js; los demás componentes mantienen una estructura inicial sin implementar. Las tecnologías restantes, la configuración de Mosquitto y el mecanismo de despliegue siguen pendientes. El despliegue debe revisarse tras definir requisitos y arquitectura, incluidos posibles servicios cloud gestionados.
+El frontend tiene un proyecto inicial de Next.js. El backend tiene un scaffold NestJS, `GET /api/v1/health`, un esquema Prisma inicial y migraciones versionadas; las capacidades de negocio, autenticación, WebSocket y consumidor MQTT aún no están implementadas. La documentación registra aplicación local del esquema, pero su estado no se revalidó en el baseline del 3 de diciembre de 2026. Mosquitto aún no está configurado para el proyecto y el mecanismo de despliegue sigue pendiente; debe revisarse con los requisitos, incluidos posibles servicios cloud gestionados.
