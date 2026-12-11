@@ -1,0 +1,14 @@
+.homeLink {
+  display: inline-flex;
+  min-block-size: 2.75rem;
+  align-items: center;
+  color: var(--ring);
+  font-weight: 800;
+  text-underline-offset: 0.2em;
+}
+
+.homeLink:focus-visible {
+  border-radius: var(--radius-xs);
+  outline: 3px solid var(--ring);
+  outline-offset: 3px;
+}

@@ -45,6 +45,24 @@ La tabla relaciona cada escenario con los requisitos que pretende comprobar **to
 
 **Brechas conocidas:** los diez escenarios no incluyen pruebas dedicadas de autenticación (RF-01), vinculación de varios nodos (RF-02), configuración de contactos (RF-04), consulta de historial (RF-13) ni despliegue (RF-14). Tampoco demuestran por sí solos rendimiento, seguridad completa, confiabilidad o entrega real. Se podrán planificar pruebas adicionales sin presentar estos diez escenarios como cobertura completa.
 
+
+## Pruebas adicionales de contrato e integración aprobadas para planificar
+
+Estas verificaciones no reemplazan los diez escenarios del prototipo y **no se han ejecutado**. La aprobación fija qué probar, no evidencia de cumplimiento. Cada operación debe contar con fixtures JSON positivos y negativos compartidos por backend, firmware/Wokwi y frontend; schemas exactos se completarán antes de congelar el contrato.
+
+| ID | Escenario | Resultado esperado | Estado |
+|---|---|---|---|
+| RT-01 | Cliente MQTT de nodo intenta publicar/suscribirse en topic de otro `deviceId` o dirección no autorizada. | ACL lo rechaza; una identidad no cruza nodos. | Pendiente |
+| RT-02 | Backend recibe dos veces el mismo evento, con pérdida del ACK de aplicación. | Una sola fila/efecto; re-ACK solo tras persistencia confirmada. | Pendiente |
+| RT-03 | Nodo se desconecta, registra eventos, reinicia y reconecta con sesión limpia. | Cola flash reenvía IDs estables con backoff+jitter hasta ACK app; no liberar en PUBACK. | Pendiente |
+| RT-04 | Backend reinicia con sesión persistente; contacto cambió mientras nodo estaba offline. | Se reenvía revisión deseada vigente explícitamente, no comando retained ni lista obsoleta. | Pendiente |
+| RT-05 | Respuesta de ubicación llega después del timeout o después de otra respuesta reciente. | Persiste como histórico/correlacionada; no sustituye la ubicación actual; WS solo después del commit. | Pendiente |
+| RT-06 | Evento de nodo de generación anterior llega durante/después de reasignación. | Se mantiene asociado a la asignación anterior; transición solo completa ante ACK exacto de revisión. | Pendiente |
+| RT-07 | Usuario no propietario intenta leer foto o reutilizar signed URL expirado. | Backend deniega recurso y no emite URL vigente; bucket no es público. | Pendiente |
+| RT-08 | Se elimina foto principal y falla la limpieza de bucket. | Nueva principal se promueve atómicamente; cleanup queda recuperable sin perder referencia/PII. | Pendiente |
+| RT-09 | Evento persistido con fallo de email y SMS offline/simulado. | Intentos se informan como resultado conocido, no como entregados sin evidencia; outbox sigue sujeto a política pendiente. | Pendiente |
+| RT-10 | WS sin sesión, Origin fuera de allowlist o evento para recurso ajeno. | Rechazar handshake/aviso; no usar IDs del cliente para obtener suscripción. | Pendiente |
+
 ## Registro de ejecución
 
 Para cada ejecución anotar: fecha y versión, escenario y vehículo/nodo, configuración y parámetros, señales de entrada, coordenadas y su hora si corresponden, destinatarios previstos, respuesta observada y evidencias. Anotar además tiempo hasta detección y notificación cuando puedan medirse, así como la disponibilidad de conectividad.

@@ -5,7 +5,7 @@
   justify-content: center;
   gap: 0.5rem;
   border: 1px solid transparent;
-  border-radius: calc(var(--radius) - 0.25rem);
+  border-radius: var(--radius-md);
   padding: 0.55rem 0.8rem;
   font: inherit;
   font-size: 0.9rem;
@@ -85,7 +85,7 @@
   }
 
   .spinner {
-    animation: spin 0.9s linear infinite;
+    animation: spin var(--motion-spinner-duration) var(--motion-spinner-easing) infinite;
   }
 
   @keyframes spin {

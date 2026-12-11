@@ -1,0 +1,49 @@
+.action {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+  border: 1px solid color-mix(in srgb, var(--foreground) 18%, var(--background));
+  border-radius: var(--radius);
+  padding: 1rem;
+  background: var(--background);
+}
+
+.selectedNode {
+  margin: 0;
+}
+
+.nodeDetail {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.nodeLabel {
+  color: color-mix(in srgb, var(--foreground) 72%, var(--background));
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.nodeValue {
+  min-width: 0;
+  margin: 0;
+  color: var(--foreground);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.note {
+  margin: 0;
+  color: color-mix(in srgb, var(--foreground) 72%, var(--background));
+  font-size: 0.9rem;
+}
+
+.statusMessage {
+  min-width: 0;
+}
+
+@media (max-width: 38rem) {
+  .action > button {
+    width: 100%;
+  }
+}

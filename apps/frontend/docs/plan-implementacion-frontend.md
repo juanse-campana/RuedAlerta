@@ -2,7 +2,7 @@
 
 **Estado:** plan propuesto; no afirma que las pantallas o las integraciones estén implementadas. Ordena el trabajo desde el scaffold actual hasta un frontend del MVP que consuma contratos backend aprobados y pueda verificarse en una instalación de prueba. No fija fechas, estimaciones, responsables ni tecnologías de prueba aún no seleccionadas.
 
-**Seguimiento:** Fase 0 — baseline y límites documentados; Fase 1 — piloto visual S-04 en progreso, con revisión de producto y definición de criterios de accesibilidad y responsive aún pendientes. Este seguimiento técnico no aprueba decisiones de producto ni convierte los contratos backend candidatos en interfaces implementables.
+**Seguimiento:** Fase 0 — baseline y límites documentados; Fase 1 — piloto visual S-04 en progreso. El tema centraliza paleta, logotipo, tipografía, radio base/variantes, superposición modal y movimiento del spinner; se incorporó una base provisional de reflujo móvil, ajuste de texto, foco de teclado visible y controles de selección de 44 px. La revisión manual inicial del piloto en navegador ya se realizó; siguen pendientes la revisión de producto, criterios de aceptación responsive/accesibles y validación específica con lector de pantalla. Como cimientos contract-independent, AC-01 (`AccessScreen`, `AccessForm`), VE-01 (`VehicleCollection`), C-10 (`ContextSelector`), VE-03 (`NodeStatus`), VE-04 (`VehicleForm`), VE-05 (`VehiclePhotoPicker`), CO-01 (`ContactCollection`), CO-02 (`ContactForm`), CO-03 (`ContactAssignment`), CO-04 (`ContactSynchronization`), EV-01 (`EventHistoryCollection`), EV-02 (`EventSummary`), EV-03 (`NotificationAttemptCollection`), LO-01 (`LocationRequestAction`), LO-02 (`LocationResult`) y LO-03 (`LocationRequestHistory`) tienen presentadores, pero no rutas ni integración de negocio: autenticación/sesión, autorización, envío/guardado, sincronización efectiva, catálogos, almacenamiento privado de fotos, política de vigencia de ubicación, verificación de eventos y validaciones específicas por operación permanecen pendientes; las reglas comunes de validación REST están aprobadas. Las operaciones y reglas comunes REST están aprobadas, pero esta aprobación no fija DTOs/respuestas por operación, autenticación restante ni convierte las operaciones no implementadas en interfaces listas para consumir.
 
 ## 1. Alcance y estado inicial
 
@@ -10,12 +10,12 @@ El frontend debe permitir a cada usuario gestionar recursos propios, consultar e
 
 | Estado | Baseline comprobado/documentado |
 |---|---|
-| Implementado en el scaffold | Next.js, TypeScript y App Router; página raíz de marca provisional; tokens CSS centrales, fuente Nunito, transición de entrada, adaptador global Sonner con iconos Lucide. La transición respeta movimiento reducido. |
-| Preparado como estructura | Directorios reservados para grupos de rutas, componentes compartidos, funcionalidades y clientes HTTP/WebSocket. `.gitkeep` mantiene las carpetas; no implementa rutas ni módulos. |
+| Implementado en el scaffold | Next.js, TypeScript y App Router; página raíz de marca provisional; tokens CSS centrales, fuente Nunito, transición de entrada, adaptador global Sonner con iconos Lucide. La transición respeta movimiento reducido. También existe el piloto visual público S-04 y primitivas compartidas; siguen siendo una muestra local, no pantallas conectadas al producto. |
+| Preparado como estructura | Los grupos `app/(app)` y las áreas de funcionalidades aún no implementadas se conservan con `.gitkeep`; no representan rutas, módulos ni autorización operativa. `app/(public)/demo/vehicles/pilot` sí contiene la única ruta demostrativa. `lib/api/` contiene únicamente una base genérica HTTP/JSON, sin endpoints ni integración de producto; `lib/realtime/` sigue reservada. |
 | No implementado | Pantallas funcionales, registro e inicio de sesión, sesión, integración de datos con la API, autorización del usuario, WebSocket y flujos de negocio. El Toaster está montado pero no conectado a eventos del producto. |
 | Verificación disponible | `pnpm lint` y `pnpm build`. La opción seleccionada para pruebas de interacción del piloto S-04 es Vitest + React Testing Library + jsdom, pero todavía no está configurada: no hay script, configuración ni suite vigentes y no se declararon dependencias de prueba. El intento de instalación offline se detuvo con `EPERM` al registrar el workspace mediante un enlace simbólico en el store de pnpm; un intento previo falló por DNS. No se añadieron entradas de dependencias al lockfile. La herramienta E2E sigue pendiente de selección. |
 
-La raíz actual (`/`) es una superficie de marca, **no** el Inicio autenticado S-02. Los IDs S-01–S-12 describen pantallas, pasos o patrones de UX; no se traducen automáticamente a una ruta cada uno. Las rutas, las respuestas HTTP, el handshake y los mensajes WebSocket siguen pendientes de contrato.
+La raíz actual (`/`) es una superficie de marca, **no** el Inicio autenticado S-02. Los IDs S-01–S-12 describen pantallas, pasos o patrones de UX; no se traducen automáticamente a una ruta cada uno. Las operaciones REST por método/path y reglas comunes están aprobadas. WSS, cookie same-site preferida, allowlist Origin, sesión/identidad y autorización owner-side están aprobadas; envelope común también. DTOs/respuestas HTTP, schemas exactos por evento y detalles restantes de handshake siguen pendientes de contrato.
 
 ## 2. Límites de arquitectura
 
@@ -29,12 +29,14 @@ Next.js / App Router — páginas y componentes de interfaz
                          Mosquitto ↔ nodos
 ```
 
-- HTTP/REST inicia acciones, carga datos y recupera el estado persistido. WebSocket notifica cambios útiles mientras la sesión y conexión sigan autorizadas; no reemplaza REST ni promete replay al reconectar.
+- HTTP/REST inicia acciones, carga datos y recupera el estado persistido. WebSocket WSS notifica solo server→client después de persistir; en despliegue same-site usa cookie de sesión preferida y allowlist explícita de Origin; autoriza según sesión activa e identidad/propietario derivados por servidor, nunca por IDs del cliente. Sin tokens en URL. No reemplaza REST ni promete replay; REST resincroniza.
 - MQTT se reserva para nodo–broker–backend. No crear un cliente MQTT en el navegador.
 - El backend conserva la autoridad de negocio, identidad y permisos. Ocultar un botón, proteger una ruta o comprobar un ID en el cliente no autoriza una operación.
 - No agregar rutas API de Next.js, Server Actions como BFF ni una capa proxy propia por defecto. Evaluar un BFF únicamente tras una decisión de arquitectura y seguridad que resuelva su necesidad y su límite de confianza.
 - Mantener los límites de Server/Client Components intencionales: renderizar en servidor cuando no requiera interacción del navegador; marcar como cliente solo la menor superficie que necesite estado, eventos o APIs del navegador. Ningún componente obtiene autoridad por ejecutarse en servidor de Next.js.
-- No elegir almacenamiento de tokens/sesión hasta cerrar el contrato de sesión, renovación, revocación, CSRF y WebSocket. No poner credenciales en URLs, registros ni almacenamiento accesible al JavaScript de la página.
+- `app/error.tsx` es una frontera cliente para errores de renderizado no capturados en el subárbol de rutas bajo el layout raíz. `app/global-error.tsx` cubre fallos del layout o template raíz y lo reemplaza, por lo que declara su propio `<html lang="es">`, `<body>` e importa `globals.css`. Ambas vistas usan un mensaje genérico y `retry` como intento, no garantía, de recuperación; no exponen ni registran `error.message`, `digest`, PII o diagnósticos internos, no añaden telemetría ni APIs/BFF y no sustituyen estados de dominio, autorización o validación backend.
+- `app/not-found.tsx` presenta la vista 404 genérica del App Router para URLs sin ruta y llamadas explícitas a `notFound()`, con navegación de regreso a `/`. Describe una página no encontrada; no determina existencia, propiedad ni autorización de recursos de negocio. Los estados 403/404 de recursos y su autorización dependen de los contratos y decisiones del backend, no de esta vista.
+- La política base de access JWT Bearer/refresh cookie ya está aprobada; atributos adicionales y CSRF siguen pendientes. Para WebSocket no usar tokens en URL. Ticket temporal de un solo uso solo si same-site cookie no es viable y se agrega/aprueba una operación REST.
 
 ## 3. Estructura del frontend
 
@@ -46,19 +48,21 @@ apps/frontend/
 │   └── brand/                         # Recurso de marca reemplazable
 └── src/
     ├── app/
-    │   ├── (public)/                  # Grupo de rutas públicas; aún vacío
+    │   ├── (public)/
+    │   │   └── demo/vehicles/pilot/   # Única ruta demo, sin datos reales ni API
     │   └── (app)/                     # Grupo organizativo; no es control de acceso
-    │       ├── vehicles/
-    │       ├── contacts/
-    │       ├── events/
-    │       ├── location/
-    │       └── account/
+    │       ├── vehicles/              # Reservado; sin page.tsx
+    │       ├── contacts/              # Reservado; sin page.tsx
+    │       ├── events/                # Reservado; sin page.tsx
+    │       ├── location/              # Reservado; sin page.tsx
+    │       └── account/               # Reservado; sin page.tsx
     ├── components/
-    │   ├── ui/                        # Primitivas compartidas; Sonner ya existe
-    │   └── layout/                    # Chrome/navegación común, cuando se defina
+    │   ├── ui/                        # Primitivas compartidas y adaptador Sonner
+    │   └── layout/                    # PageHeader compartido
     ├── features/
     │   ├── auth/
     │   ├── vehicles/
+    │   │   └── components/            # Composición demo S-04; no dominio conectado
     │   ├── contacts/
     │   ├── events/
     │   ├── location/
@@ -79,12 +83,12 @@ apps/frontend/
 
 ## 4. Dependencias que condicionan la implementación
 
-Las operaciones del [inventario backend](../../backend/docs/inventario-endpoints-backend.md) son propuestas, no endpoints implementados ni contrato congelado. El [plan backend](../../backend/docs/plan-desarrollo-backend.md) indica que su Fase 0 es documental y que la Fase 1 de contratos todavía no se había iniciado en el baseline consultado.
+Las 49 combinaciones REST del [inventario backend](../../backend/docs/inventario-endpoints-backend.md) están aprobadas por método/path, pero no implementadas ni congeladas como schemas completos. Las reglas comunes REST también están aprobadas; detalles por operación y contratos realtime siguen pendientes.
 
-| Decisión/contrato pendiente | Trabajo frontend bloqueado o condicionado |
+| Detalle de contrato pendiente | Trabajo frontend bloqueado o condicionado |
 |---|---|
-| Paths, DTOs, respuestas, errores, paginación, límites y estados REST | Adaptadores definitivos y pantallas que prometan filtros, sincronización, operaciones o resultados concretos. |
-| Sesión, renovación, revocación, duración, CSRF y handshake WebSocket | Registro/verificación/login/logout/recuperación real, rutas privadas y canal en vivo. La recomendación de refresh en cookie segura del plan backend no es una decisión aprobada. |
+| DTOs/respuestas y restricciones por operación, mapeo de estado/error, filtros/orden específicos y límites de dominio | Adaptadores definitivos y pantallas que prometan resultados concretos; method/path y reglas comunes REST están aprobados. |
+| TTL/claims/firma, efecto de logout, atributos adicionales de cookie/CSRF y schemas/heartbeat/límites WS | Flujos reales de sesión y canal en vivo. Política base JWT/refresh está aprobada; WS usa WSS, cookie same-site preferida y Origin allowlist con owner filtering server-side. |
 | Autorización y comportamiento de caché del frontend | Evitar exponer o reutilizar datos privados entre cuentas, sesiones, rutas y renders. Definir `cache`/revalidación según contrato antes de cachear recursos propios. |
 | Registro, prueba de posesión, identidad y ACL del nodo | Habilitar el paso de vinculación. La visibilidad del control no sustituye la prueba de posesión ni la autorización backend. |
 | Barrera de reasignación y transición concurrente | Permitir finalizar S-06 solo con sincronización de eventos y confirmación de aplicación conforme a la decisión de producto/backend. |
@@ -121,17 +125,23 @@ Las fases se ordenan por dependencias, no por estimación. En cada gate se actua
 
 **Salida:** piloto revisado, componentes reutilizables contrastados con el inventario y criterios responsive/accesibles acordados. No añadir librerías de estado, mapa o animación sin necesidad comprobada.
 
-**Avance técnico del piloto:** la ruta pública `/demo/vehicles/pilot` muestra estados locales independientes de ubicación, nodo y sincronización; no realiza solicitudes ni usa datos personales o geográficos. Sus controles reutilizan `Button` (`C-02`), sus etiquetas reutilizan `StatusIndicator` (`C-04`) y los tres mensajes persistentes reutilizan [`InlineMessage`](../src/components/ui/inline-message.tsx) (`C-07`). Cada bloque conserva `aria-live="polite"` configurado por la vista. El Toaster global (`C-09`) se ejercita con un aviso ficticio que solo demuestra el estilo visual; no representa un evento ni confirma entrega. El acceso desde `/` y la navegación de regreso conservan la raíz de marca. Sus dos puntos de cambio de ancho (`52rem` y `34rem`) son pruebas locales de composición, no breakpoints globales aprobados. No hay cobertura automatizada de UI; Vitest sigue seleccionada pero sin configurar. La revisión de producto, los criterios de accesibilidad y responsive, y el cierre de la Fase 1 siguen pendientes.
+**Avance técnico del piloto:** la ruta pública `/demo/vehicles/pilot` muestra estados locales independientes de ubicación, nodo y sincronización; no realiza solicitudes ni usa datos personales o geográficos. El encabezado y la identidad ficticia del vehículo se componen con [`PageHeader`](../src/components/layout/page-header.tsx) (`C-01`), conservando el aviso de demostración antes de la identidad. Sus controles reutilizan `Button` (`C-02`), sus etiquetas reutilizan `StatusIndicator` (`C-04`) y los tres mensajes persistentes reutilizan [`InlineMessage`](../src/components/ui/inline-message.tsx) (`C-07`). Cada bloque conserva `aria-live="polite"` configurado por la vista. El Toaster global (`C-09`) se ejercita con un aviso ficticio que solo demuestra el estilo visual; no representa un evento ni confirma entrega. El acceso desde `/` y la navegación de regreso conservan la raíz de marca. Sus dos puntos de cambio de ancho (`52rem` y `34rem`) son pruebas locales de composición, no breakpoints globales aprobados.
+
+**Validación manual inicial (2026-12-09):** en Brave se inspeccionaron el árbol de accesibilidad y la composición a `390×844` y `768×1024`; el contenido refluye en una columna en ambos anchos, sin overflow horizontal. Los nueve botones visibles midieron al menos `44px` de alto en el ancho móvil. Un control de ubicación se activó con `Space`, expuso `aria-pressed` y un foco de teclado visible de `3px`; cambiar el nodo conservó la selección de ubicación, confirmando la independencia de esos estados de muestra. El árbol mostró navegación, encabezado principal, regiones y nombres de botones; el aviso temporal se mostró con icono, título y texto rectangular. Se verificó que la animación de entrada, transiciones y spinner se limitan a `prefers-reduced-motion: no-preference`, y que Sonner desactiva animaciones/transiciones bajo movimiento reducido. La consola del navegador no reportó errores ni advertencias. Esta comprobación inicial no equivale a prueba automatizada ni a validación con lector de pantalla.
+
+No hay cobertura automatizada de UI; Vitest sigue seleccionada pero sin configurar. La revisión de producto, los criterios de accesibilidad y responsive, la validación con lector de pantalla y el cierre de la Fase 1 siguen pendientes.
 
 ### Fase 2 — Contratos e infraestructura frontend–backend
 
 **Objetivo:** derivar interfaces cliente de contratos aprobados.
 
-**Incluye:** revisar OpenAPI/contrato versionado REST, error envelope, paginación, estados de negocio, base URL por entorno, CORS y semántica HTTP; definir cliente compartido en `lib/api/`, manejo consistente de errores y adaptadores por feature; decidir políticas de caché y Server/Client Components; acordar handshake, eventos, identidad y reconexión WebSocket antes de implementar `lib/realtime/`.
+**Incluye:** aplicar reglas comunes REST y política base WS ya aprobadas; completar DTOs/mapeo por endpoint y schemas exactos por evento, heartbeat/límites, sesión/CSRF restante, pruebas de reconexión y fixtures compartidos. No construir el ticket WS sin aprobación de nueva operación REST.
 
 **Depende de:** Fase 1 y Fase 1 de contratos backend para cada capacidad que se vaya a conectar. Se pueden preparar ejemplos/propuestas, no fijar DTOs por inferencia.
 
-**Salida:** cliente coincide con contrato revisado, respuestas se validan en el límite, errores no filtran detalles internos, caché no mezcla recursos entre propietarios. WebSocket espera su contrato de seguridad y payload.
+**Avance acotado:** el factory perezoso `getApiClient()` en `src/lib/api/api-client.ts` crea y cachea una sola instancia sin estado de `HttpJsonClient` al primer uso, leyendo la URL pública de `NEXT_PUBLIC_API_BASE_URL`; si falta, falla solo al invocarlo. Next.js inserta esta variable en tiempo de build, por lo que cada despliegue debe definirla antes de `next build`; `apps/frontend/.env.example` muestra el origen local candidato (`http://127.0.0.1:3001/`) y aclara que es una URL pública, no un secreto. La variable configura solo el origen del backend; cada llamada de operación debe conservar el path completo aprobado por OpenAPI, incluido `/api/v1/...`, sin incluir ese prefijo en la variable. La base HTTP/JSON rechaza resoluciones a otro origen, usa `cache: 'no-store'` por defecto y exige decodificadores runtime. `requestData` valida y extrae el envelope común aprobado `data`; `requestNoContent` acepta respuestas `204`; `requestRawJson` identifica explícitamente el uso excepcional de respuestas sin envelope. `createCursorPaginationParams` aplica el `limit` predeterminado de 20 y el máximo de 100, preserva el cursor opaco y no infiere filtros/orden por operación. Los errores HTTP conservan únicamente un envelope validado `error.code/message/requestId` y `details` si es objeto o `null`, sin reemplazar el mensaje genérico del transporte. Las cancelaciones durante la lectura del envelope se clasifican como abortadas. Los DTOs por operación y la autenticación/sesión siguen pendientes; no se modifica CORS, que también permanece pendiente. La Fase 2 continúa abierta.
+
+**Salida:** cliente coincide con contrato revisado, respuestas se validan en el límite, errores no filtran detalles internos, caché no mezcla recursos entre propietarios. La seguridad base WebSocket está aprobada; quedan pendientes schemas por evento, heartbeat y límites.
 
 ### Fase 3 — Acceso y ciclo de sesión (S-01)
 
@@ -270,4 +280,4 @@ La columna resume cuándo se construye la pantalla; fases sucesivas pueden enriq
 - [Instrucciones frontend](../AGENTS.md) y [seguridad](../../../SECURITY.md): backend como autoridad, protección de recursos e información sensible.
 - [Requisitos del producto](../../../docs/requisitos-ieee830.md): RF/RNF y límites semestrales.
 - [Diseño visual](../design.md), [UI/UX](ui-ux.md) e [inventario de componentes](inventario-componentes-pantallas.md): decisiones visuales, IDs, estados y composición propuesta.
-- [Plan backend](../../backend/docs/plan-desarrollo-backend.md) e [inventario de endpoints](../../backend/docs/inventario-endpoints-backend.md): fases/dependencias backend y contratos REST/WS aún propuestos.
+- [Plan backend](../../backend/docs/plan-desarrollo-backend.md) e [inventario de endpoints](../../backend/docs/inventario-endpoints-backend.md): método/path y reglas REST comunes aprobados; DTOs/semánticas por operación y contratos WS aún propuestos.

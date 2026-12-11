@@ -35,7 +35,7 @@
 2. El usuario inicia sesión con correo y contraseña; el sistema verifica su identidad y permite el acceso a sus recursos.
 3. Si olvida su contraseña, solicita su recuperación mediante un enlace enviado por correo.
 
-**Alternativa:** si falla la autenticación o el correo no está verificado, se deniega el acceso protegido. **Resultado:** sesión autorizada o acceso rechazado. Se prevén JWT de acceso, token de renovación y registro por sesión en PostgreSQL; duraciones, protección, proveedor de correo y revocación del JWT emitido siguen pendientes.
+**Alternativa:** si falla la autenticación o el correo no está verificado, se deniega el acceso protegido. **Resultado:** sesión autorizada o acceso rechazado. Se aprobó access JWT por `Authorization: Bearer` y refresh opaco de un solo uso/rotatorio mediante cookie `HttpOnly`/`Secure`, con hash por sesión y revocación de la sesión ante reuso. TTLs, claims/firma, atributos restantes de cookie, CSRF/Origin, proveedor de correo y efecto de logout sobre access JWT emitidos siguen pendientes.
 
 ## CU-02 — Vincular y consultar nodos
 
@@ -56,18 +56,18 @@
 3. El sistema valida propiedad y duplicados por lista, guarda la configuración e inicia la sincronización con el nodo.
 4. El sistema muestra si la lista del nodo está sincronizada o pendiente.
 
-**Alternativas:** datos inválidos o fallo de guardado: se informa sin confirmar el cambio. Un nodo puede no tener contactos; se advierte que no habrá avisos a contactos. Desconectado, el nodo conserva la última lista recibida hasta sincronizarla. **Resultado:** configuración guardada y estado de sincronización conocido; consentimiento y protocolo detallado pendientes.
+**Alternativas:** datos inválidos o fallo de guardado: se informa sin confirmar el cambio. Un nodo puede no tener contactos; se advierte que no habrá avisos a contactos. El broker no retiene mensajes de contactos/PII. Backend persiste la selección y al reconectar reenvía explícitamente la revisión vigente; el nodo confirma la revisión exacta. Mientras offline usa la última lista aplicada, por lo que un contacto eliminado podría recibir SMS hasta sincronizar. Campos exactos y límites pendientes. **Resultado:** configuración guardada y estado de sincronización conocido; consentimiento y protocolo detallado pendientes.
 
 ## CU-04 — Solicitar ubicación de un nodo
 
 **Objetivo:** obtener las coordenadas del vehículo. **Precondición:** usuario autenticado y autorizado para el nodo.
 
 1. El usuario solicita la ubicación desde el frontend.
-2. El backend autoriza la solicitud y la envía al nodo mediante MQTT.
+2. El backend persiste y devuelve `202` + `requestId`, y publica MQTT con el mismo ID y deadline.
 3. El nodo intenta obtener y comunicar las coordenadas.
 4. El sistema registra la solicitud y su respuesta y presenta el resultado y, cuando esté disponible, su momento de obtención. Se conservan hasta que el usuario decida eliminarlos.
 
-**Alternativas:** nodo desconectado, espera agotada o ubicación no disponible: el sistema informa que no dispone de una respuesta actual; no presenta una posición antigua como actual. **Resultado:** coordenadas disponibles o estado de indisponibilidad. Tiempo de espera y uso de última posición: pendientes.
+**Alternativas:** la respuesta devuelve el mismo `requestId`, coordenadas y `capturedAt` cuando se conoce; el backend persiste antes del aviso WebSocket. Respuesta tardía se conserva como histórica, nunca actual. **Resultado:** respuesta correlacionada o estado de indisponibilidad. Timeout/tabla de estados y eliminación tras respuesta tardía siguen pendientes.
 
 ## CU-05 — Detectar y registrar movimiento no autorizado
 
@@ -91,11 +91,11 @@
 
 ## CU-07 — Notificar una emergencia
 
-**Objetivo:** avisar de movimiento no autorizado, impacto o caída a contactos configurados mediante SMS del nodo y correo del backend; contemplar ECU 911 sujeto a viabilidad. **Disparador:** evento de CU-05 o CU-06; la política de cancelación está pendiente.
+**Objetivo:** avisar de movimiento no autorizado, impacto o caída a contactos configurados mediante SMS del nodo y correo del backend; contemplar ECU 911 sujeto a viabilidad. **Disparador:** evento de CU-05 o CU-06; la política de cancelación queda pendiente.
 
-1. El nodo intenta SMS a los contactos de su última lista recibida, aun sin MQTT; requiere servicio y cobertura celular.
-2. Al procesar el evento, el backend intenta correo a los contactos vigentes, aunque el evento haya llegado tarde.
-3. Cada intento registra su resultado conocido; el nodo sincroniza los resultados de SMS cuando pueda. El contenido y las coordenadas disponibles se definirán sin inventar datos.
+1. El nodo intenta SMS a los contactos de su última lista aplicada, aun sin MQTT; resultado se reporta por MQTT al reconectar. La demo Wi-Fi solo simula SMS, no prueba SMS celular ni entrega.
+2. El backend intenta email solo después de persistir el evento y usa contactos vigentes al procesarlo, aunque el evento haya llegado tarde.
+3. Cada intento registra su resultado conocido; el nodo sincroniza los resultados de SMS cuando pueda. La alerta incluye solo ubicación disponible; hora/campos exactos siguen sujetos al schema por mensaje pendiente.
 
 **Alternativas:** sin contactos no se envían avisos a contactos; se informa al usuario. Sin cobertura celular, el nodo conserva el SMS pendiente e intenta de nuevo cuando vuelva la cobertura; límites y resultados inciertos están pendientes. Sin ubicación se informa su ausencia. No se debe afirmar que el destinatario recibió la alerta sin evidencia. **Resultado:** intento y resultado conocido registrados. El envío directo al ECU 911 solo podrá implementarse y probarse tras verificar el canal y sus condiciones; mientras tanto es una intención no validada.
 
@@ -124,10 +124,10 @@
 
 1. El usuario registra un vehículo con alias y tipo; placa, marca y modelo son opcionales. Puede crear marcas y modelos para el catálogo compartido.
 2. Opcionalmente añade hasta diez fotografías privadas JPEG o PNG de hasta 10 MB cada una y selecciona una principal.
-3. Para reasignar un nodo, el sistema sincroniza sus eventos pendientes y completa la transición coordinada antes de asociarlo a otro vehículo; como máximo habrá un nodo activo por vehículo.
+3. Para reasignar, el usuario inicia por REST; backend responde `202` + `transitionId` y conserva asignación anterior hasta ACK del nodo de la revisión exacta. Mensajes/eventos llevan generación/época para atribución histórica; timeout, cancelación y barrera detallada siguen pendientes.
 4. Si se retira un vehículo, sus eventos históricos no se borran y una placa previamente utilizada puede reutilizarse según las reglas acordadas.
 
-**Alternativas:** placa activa duplicada, acceso ajeno o foto inválida: se rechaza la operación. Sin sincronización confirmada no se completa la reasignación. Si se elimina la foto principal, la más antigua restante pasa a ser principal. **Pendiente:** protocolo de barrera, manejo de nodo dañado, almacenamiento y desempate de fotos.
+**Alternativas:** placa activa duplicada, acceso ajeno o foto inválida: se rechaza. Sin ACK exacto no se completa la reasignación y los eventos tardíos conservan la generación anterior. Si se elimina la foto principal, se promueve atómicamente la siguiente principal; la carga es REST mediada a bucket privado, lectura owner-authorized con URL firmada corta y cleanup posterior seguro. **Pendiente:** timeout/cancelación/barrera exacta, manejo de nodo dañado, MIME/unidad decimal-binaria y compensación de fallos.
 
 ## CU-11 — Eliminar eventos o solicitudes de ubicación
 

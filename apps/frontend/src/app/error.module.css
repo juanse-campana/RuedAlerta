@@ -1,0 +1,11 @@
+.page {
+  display: grid;
+  min-block-size: 100vh;
+  min-block-size: 100svh;
+  place-items: center;
+  padding: clamp(1rem, 4vw, 3rem);
+}
+
+.content {
+  inline-size: min(100%, 32rem);
+}

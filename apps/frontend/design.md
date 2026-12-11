@@ -78,13 +78,15 @@ La fuente de verdad de los valores es el bloque `:root` de [`globals.css`](src/a
 | Identidad | Se usa un [SVG provisional](public/brand/logo-placeholder.svg). Cambia `--brand-logo` para apuntar al archivo definitivo o reemplaza el SVG en la misma ruta. | Logotipo final, variantes, favicon y reglas de uso. |
 | Color semántico | Celeste `#63C5F2`, rojo `#B91C1C`, blanco `#FFFFFF` y negro `#000000`. Azul oscuro `#075985` como apoyo para foco y bordes. | Validar las combinaciones al aplicar los estados a pantallas reales. |
 | Tipografía | Nunito Variable, redondeada y alojada con la aplicación. La importación y `--font-sans` se declaran en `globals.css`. | Escala, pesos e interlineado de títulos, texto, controles y datos. |
-| Forma y capas | Radio moderado de `0.75rem` (12 px con base de 16 px), no cuadrado ni circular. | Variantes de elevación, sombras, separadores y superposiciones. |
+| Forma y capas | `--radius` parte de `0.75rem`; `--radius-xs`, `--radius-sm`, `--radius-md` y `--radius-lg` derivan del radio base con restas de `0.5rem`, `0.35rem`, `0.25rem` y `0.15rem` (valores iniciales `0.25rem`, `0.4rem`, `0.5rem` y `0.6rem`). `--radius-pill` usa `999px` para cápsulas. `--modal-shadow-color` mezcla `28%` de `--black` y `--modal-backdrop-color` mezcla `56%` de `--black` con transparente. | Ajustar los radios compartidos desde `--radius`; mantener locales la geometría de sombras, los tamaños, el espaciado y las formas específicas de cada componente. |
 | Iconos y componentes | Componentes según el patrón de [shadcn/ui](https://ui.shadcn.com/docs/components/radix/sonner), iconos de [Lucide React](https://lucide.dev/guide/react). La base incluye el adaptador de avisos, sin instalar toda la colección ni migrar la app a Tailwind. | Tamaños, jerarquía, reglas de uso y catálogo de componentes. |
-| Movimiento | Entrada de 180 ms con fundido y un desplazamiento de `0.25rem`. Se desactiva si la persona prefiere movimiento reducido. | Aplicar `.view-enter` a secciones que se monten y validar transiciones con el mapa definitivo de rutas. |
+| Movimiento | Entrada de `180ms` con fundido y desplazamiento de `0.25rem`; el spinner usa `--motion-spinner-duration: 900ms` y `--motion-spinner-easing: linear`. La entrada se desactiva si la persona prefiere movimiento reducido. | Aplicar `.view-enter` a secciones que se monten y validar transiciones con el mapa definitivo de rutas; conservar las definiciones `@keyframes` junto a cada componente. |
 | Espaciado y composición | Sin escala o puntos de cambio definitivos. | Espacios, tamaños de control, densidad, columnas y prioridades en pantallas estrechas. |
 | Temas | La base usa el modo claro. | Decidir si existirá un modo oscuro y cómo se elegirá. |
 
 La transición de rutas se aplica desde [`template.tsx`](src/app/template.tsx) cuando el segmento correspondiente se vuelve a montar. No se repite solo por cambiar los parámetros de búsqueda ni anima automáticamente las secciones que permanecen montadas.
+
+Los tokens compartidos centralizan variantes semánticas, no la geometría completa de cada componente: dimensiones, espaciado, offsets y desenfoque de sombras, radios circulares `50%` y definiciones de `@keyframes` permanecen locales. Los tokens modales centralizan solo el color; el diálogo conserva su propia elevación y desenfoque.
 
 ### Avisos temporales de la interfaz
 

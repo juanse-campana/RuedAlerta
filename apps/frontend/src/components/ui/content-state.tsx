@@ -3,7 +3,14 @@ import styles from "./content-state.module.css";
 
 export type ContentStateTone = "neutral" | "info" | "warning" | "error";
 
-export type ContentStateTitleElement = "h2" | "h3" | "h4" | "h5" | "h6" | "p";
+export type ContentStateTitleElement =
+  | "h1"
+  | "h2"
+  | "h3"
+  | "h4"
+  | "h5"
+  | "h6"
+  | "p";
 
 export interface ContentStateProps
   extends Omit<HTMLAttributes<HTMLDivElement>, "title"> {

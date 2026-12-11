@@ -1,0 +1,78 @@
+.collection {
+  display: grid;
+  gap: 1.25rem;
+  min-width: 0;
+}
+
+.heading {
+  margin: 0;
+  color: var(--foreground);
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.card {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+  border: 1px solid color-mix(in srgb, var(--foreground) 18%, var(--background));
+  border-radius: var(--radius);
+  padding: 1rem;
+  background: var(--background);
+}
+
+.cardTitle {
+  margin: 0;
+  color: var(--foreground);
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.statusLabel {
+  margin: 0;
+  color: var(--foreground);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.details {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+}
+
+.detail {
+  display: grid;
+  gap: 0.125rem;
+  min-width: 0;
+}
+
+.detailLabel {
+  color: color-mix(in srgb, var(--foreground) 72%, var(--background));
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.detailValue {
+  min-width: 0;
+  margin: 0;
+  color: var(--foreground);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.emptyState {
+  max-width: 72ch;
+}
+
+@media (max-width: 38rem) {
+  .actions,
+  .actions > button {
+    width: 100%;
+  }
+}

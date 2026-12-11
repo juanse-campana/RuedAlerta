@@ -13,6 +13,13 @@
   --brand-logo-size: 3.5rem;
   --font-sans: "Nunito Variable", ui-rounded, system-ui, sans-serif;
   --radius: 0.75rem;
+  --radius-xs: max(0rem, calc(var(--radius) - 0.5rem));
+  --radius-sm: max(0rem, calc(var(--radius) - 0.35rem));
+  --radius-md: max(0rem, calc(var(--radius) - 0.25rem));
+  --radius-lg: max(0rem, calc(var(--radius) - 0.15rem));
+  --radius-pill: 999px;
+  --modal-shadow-color: color-mix(in srgb, var(--black) 28%, transparent);
+  --modal-backdrop-color: color-mix(in srgb, var(--black) 56%, transparent);
 
   --background: var(--white);
   --foreground: var(--black);
@@ -25,6 +32,8 @@
   --motion-duration: 180ms;
   --motion-easing: ease-out;
   --motion-offset: 0.25rem;
+  --motion-spinner-duration: 900ms;
+  --motion-spinner-easing: linear;
 
   --toast-radius: var(--radius);
   --toast-border: var(--ring);

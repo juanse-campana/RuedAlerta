@@ -1,21 +1,30 @@
-import { ValidationPipe } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
+import { SafeJsonLogger } from './common/logging/safe-json-logger';
 import { AppModule } from './app.module';
+import { configureHttpApplication } from './http-application';
+
+const logger = new SafeJsonLogger();
 
 async function bootstrap(): Promise<void> {
-  const app = await NestFactory.create(AppModule);
-  app.setGlobalPrefix('api/v1');
-  app.useGlobalPipes(
-    new ValidationPipe({
-      whitelist: true,
-      transform: true,
-      forbidNonWhitelisted: true,
-    }),
-  );
+  const app = await NestFactory.create(AppModule, {
+    bufferLogs: true,
+    logger,
+  });
+  const config = app.get(ConfigService);
 
-  const host = process.env.HOST ?? '127.0.0.1';
-  const port = Number(process.env.PORT ?? 3001);
-  await app.listen(port, host);
+  app.useLogger(logger);
+  configureHttpApplication(app, config.getOrThrow<string[]>('CORS_ORIGINS'));
+
+  await app.listen(
+    config.getOrThrow<number>('PORT'),
+    config.getOrThrow<string>('HOST'),
+  );
 }
 
-void bootstrap();
+void bootstrap().catch(() => {
+  logger.error({
+    event: 'application_startup_failed',
+  });
+  process.exitCode = 1;
+});

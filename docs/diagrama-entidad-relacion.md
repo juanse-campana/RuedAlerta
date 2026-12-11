@@ -49,6 +49,7 @@ erDiagram
         uuid id PK
         uuid user_id FK
         text status
+        text refresh_token_hash
         timestamptz created_at
         timestamptz expires_at
         timestamptz revoked_at
@@ -204,7 +205,7 @@ erDiagram
 
 ## Cómo interpretar las relaciones
 
-- **Usuario y acceso:** una cuenta tiene cero o más sesiones; el registro de sesión permite gestionar la renovación y revocación. El token de acceso es JWT y existe un token de renovación, cuyo formato, duración, rotación y almacenamiento siguen pendientes. Revocar la renovación no invalida automáticamente un JWT de acceso ya emitido.
+- **Usuario y acceso:** una cuenta tiene cero o más sesiones. Se aprobó access JWT en `Authorization: Bearer` y refresh opaco de un solo uso/rotatorio por cookie `HttpOnly`/`Secure`; su hash queda asociado a la sesión y reusar un token anterior revoca esa sesión. Para detectar reuso se conservará evidencia no reversible suficiente para relacionar el token previo con la sesión/familia; mecanismo y retención pendientes. TTLs, claims, firma/keys, atributos restantes de cookie/CSRF y efecto de logout sobre access JWT emitidos siguen pendientes. Este diagrama es lógico y no implica migración implementada.
 - **Vehículo y nodo:** un usuario puede tener varios de cada uno. `vehicle_assignments` conserva las asociaciones históricas; solo puede haber una asociación activa por nodo y por vehículo. Los eventos conservarán el vehículo asociado cuando ocurrieron. La barrera para eventos concurrentes durante una reasignación está pendiente.
 - **Catálogo:** las marcas y modelos son compartidos en una instalación; cada modelo pertenece a una marca. Los vehículos y fotos siguen siendo privados. `created_by_user_id` es opcional en la propuesta; el tratamiento al borrar al creador todavía debe definirse.
 - **Contactos:** cada contacto pertenece a un usuario y se relaciona con sus nodos mediante `device_contacts`. Cada nodo puede tener cero contactos; los datos del contacto no se conservan en intentos históricos tras su eliminación.

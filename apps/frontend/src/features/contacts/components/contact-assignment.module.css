@@ -1,0 +1,102 @@
+.assignment {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.heading {
+  margin: 0;
+  color: var(--foreground);
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.node {
+  display: grid;
+  gap: 0.125rem;
+  margin: 0;
+}
+
+.nodeLabel {
+  color: color-mix(in srgb, var(--foreground) 72%, var(--background));
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.nodeValue {
+  color: var(--foreground);
+  overflow-wrap: anywhere;
+}
+
+.contacts {
+  display: grid;
+  gap: 0.5rem;
+  list-style: none;
+  margin: 0;
+  min-width: 0;
+  padding: 0;
+}
+
+.contact {
+  min-width: 0;
+  border: 1px solid color-mix(in srgb, var(--foreground) 18%, var(--background));
+  border-radius: var(--radius);
+  background: var(--background);
+}
+
+.choice,
+.readOnlyChoice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-width: 0;
+  padding: 0.875rem 1rem;
+}
+
+.choice {
+  cursor: pointer;
+}
+
+.choice:focus-within {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.checkbox {
+  flex: 0 0 auto;
+  width: 1rem;
+  height: 1rem;
+  accent-color: var(--primary);
+}
+
+.name {
+  min-width: 0;
+  color: var(--foreground);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.selectionState {
+  flex: 0 0 auto;
+  color: color-mix(in srgb, var(--foreground) 72%, var(--background));
+  font-size: 0.85rem;
+}
+
+.emptyContacts {
+  border: 1px dashed color-mix(in srgb, var(--foreground) 24%, var(--background));
+  border-radius: var(--radius);
+  padding: 1rem;
+  color: var(--foreground);
+}
+
+.warning {
+  max-width: 72ch;
+}
+
+@media (max-width: 38rem) {
+  .readOnlyChoice {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

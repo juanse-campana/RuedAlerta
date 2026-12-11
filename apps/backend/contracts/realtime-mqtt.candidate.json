@@ -4,7 +4,7 @@
   "title": "RuedAlerta realtime contracts — candidate",
   "format": "ruedalerta-realtime-contract/v1",
   "contractStatus": "PROPOSED/PENDING",
-  "notice": "Formato candidato documentado, NO AsyncAPI y NO congelado. Los tipos/campos son propuestas; los nombres documentados de eventos y las invariantes arquitectónicas no aprueban su wire format.",
+  "notice": "Decisiones base de transporte, seguridad, topics, QoS/ACK, reconexión y flujos están aprobadas. El contrato no está congelado: schemas/campos exactos, límites y pruebas de compatibilidad/integración siguen pendientes; no implica implementación.",
   "sourceOfTruth": [
     "apps/backend/docs/inventario-endpoints-backend.md",
     "apps/backend/docs/inventario-requisitos-backend.md",
@@ -38,30 +38,42 @@
     "direction": "server_to_client_only",
     "directionStatus": "DOCUMENTED",
     "authentication": {
-      "status": "PROPOSED/PENDING",
+      "status": "APPROVED_BASE_POLICY; DETAILS_PENDING",
+      "preferred": "Same-site session cookie when frontend/backend are deployed same-site.",
+      "origin": "Explicit Origin allowlist validation is required.",
+      "session": "Require active session; exact revalidation behavior remains pending.",
+      "credentialHandling": "Never pass tokens or credentials in URL.",
+      "conditionalFallback": "If same-site cookie cannot be used, a short-lived one-time ticket is a conditional fallback that requires adding and approving a REST operation first.",
       "pendingChoices": [
-        "cookie same-site vs ticket efímero entregado por REST",
-        "revalidación/revocación",
-        "origen permitido y CSRF/handshake"
+        "whether WebSocket uses a distinct reusable same-site session cookie or the access JWT by a non-URL handshake mechanism",
+        "exact credential/session-cookie integration",
+        "CSRF details",
+        "session revalidation/revocation semantics"
       ],
-      "recommendation": "No transportar credenciales en URL; usar cookie segura del mismo sitio si la sesión aprobada lo permite; de lo contrario, ticket de un solo uso y corta duración emitido por REST.",
-      "tradeoff": "Cookie evita ruta adicional pero requiere compatibilidad de origen/sesión; ticket reduce exposición en URL pero añade estado y una operación REST."
+      "credentialRelationshipBlocker": "BLOCKING FOR CONTRACT FREEZE — REST access uses Authorization: Bearer and a separate opaque one-use rotating refresh cookie. The approved WebSocket preference is an active-session same-site cookie, but no decision says whether it is that refresh cookie or a distinct reusable session cookie. Do not assume the refresh cookie can be reused for WS authentication; its one-use rotation semantics differ."
     },
     "authorization": {
-      "status": "DOCUMENTED_INVARIANT; WIRE_ENFORCEMENT_PENDING",
-      "rule": "El servidor deriva identidad y filtra por propietario; nunca confiar en IDs libres del cliente."
+      "status": "APPROVED_BASE_POLICY",
+      "rule": "Server validates active session, derives identity, and filters every notice by owner/resource authorization; never trust client-supplied user or resource IDs as authorization."
     },
     "delivery": {
-      "status": "DOCUMENTED",
-      "rule": "Aviso transitorio; tras reconexión el frontend recupera estado por REST; sin replay durable."
+      "status": "APPROVED",
+      "rule": "Server-to-client notices are emitted only after persistence; transient, no durable replay; REST remains canonical and is used to resynchronize after reconnect.",
+      "commonEnvelope": [
+        "messageId",
+        "type",
+        "schemaVersion",
+        "occurredAt",
+        "resourceId",
+        "data"
+      ]
     },
     "limitsAndHeartbeat": {
       "status": "PROPOSED/PENDING",
       "choices": [
         "heartbeat/timeout",
-        "límite de conexiones y tamaño de mensaje",
-        "rate limits",
-        "origen permitido"
+        "connection and message-size limits",
+        "rate limits"
       ]
     },
     "events": [
@@ -71,7 +83,7 @@
           "$ref": "#/$defs/WsEventRegistered"
         },
         "status": "PROPOSED/PENDING",
-        "rule": "Emitir solo después de commit."
+        "rule": "Emit only after persistence; client recovers canonical state through REST."
       },
       {
         "eventType": "node.connectivity.changed",
@@ -112,204 +124,230 @@
     ],
     "unionSchema": {
       "$ref": "#/$defs/WebSocketEvent"
-    }
+    },
+    "transport": "WSS",
+    "transportStatus": "APPROVED",
+    "commonEnvelopeStatus": "APPROVED_FIELD_SET; EXACT_EVENT_SCHEMAS_PENDING"
   },
   "mqtt": {
     "broker": "Mosquitto",
     "browserConnectsDirectly": false,
     "protocolVersion": {
       "status": "PROPOSED/PENDING",
+      "conditionalBaseline": "Use MQTT 3.1.1 if MQTT 5 support is not proven in firmware.",
+      "requiredTest": "Compatibility test with broker and actual firmware/simulator; not yet run.",
       "options": [
         "MQTT 3.1.1",
         "MQTT 5"
-      ],
-      "recommendation": "Usar MQTT 3.1.1 como baseline conservador solo si la biblioteca del firmware no soporta MQTT 5; confirmar versión en una prueba de compatibilidad del nodo.",
-      "tradeoff": "3.1.1 reduce riesgo de compatibilidad embebida; 5 mejora propiedades/expiración pero exige soporte del broker y firmware."
+      ]
     },
     "topicTemplate": {
-      "value": null,
-      "status": "PROPOSED/PENDING",
-      "recommendation": "ruedalerta/v1/nodes/{deviceId}/{direction}/{messageType} (sin slash inicial; separar up/down y permisos).",
-      "tradeoff": "Jerarquía legible y ACL por nodo; el nombre físico vs asociación y el namespace requieren aprobación."
+      "value": "ruedalerta/v1/nodes/{deviceId}/{direction}/{messageType}",
+      "status": "APPROVED",
+      "rules": [
+        "no leading slash",
+        "direction split into up/down",
+        "deviceId is stable physical identity, separate from user/vehicle/registration",
+        "ACL scoped to per-node identity/direction/message type"
+      ]
     },
     "qos": {
       "candidate": 1,
-      "status": "PROPOSED/PENDING",
-      "recommendation": "QoS 1 para mensajes críticos con deduplicación/idempotencia por IDs estables.",
-      "tradeoff": "Entrega al menos una vez admite duplicados; QoS 2 añade intercambio/costo sin sustituir ACK de aplicación."
+      "status": "APPROVED_FOR_CRITICAL_MESSAGES",
+      "scope": [
+        "events",
+        "critical control commands",
+        "application ACKs"
+      ],
+      "requirement": "Idempotent/deduplicating consumers; QoS 1 may duplicate and is not proof of database commit."
     },
     "sessionAndRetain": {
-      "status": "PROPOSED/PENDING",
-      "choices": [
-        "sesión limpia vs persistente/expiry",
-        "estado LWT",
-        "retención de estado",
-        "expiración de mensajes",
-        "replay de contactos deseados al reconectar"
+      "status": "APPROVED_BASE_POLICY; LIMITS_PENDING",
+      "backendSession": "Stable client ID, persistent MQTT session, broker disk persistence.",
+      "nodeSession": "Clean session allowed; node owns durable flash event queue until application ACK.",
+      "retain": [
+        "Only non-sensitive connectivity/LWT state.",
+        "Never retain event, command, contact, or PII-bearing payload."
       ],
-      "recommendation": "No retener comandos ni PII. Preferir estado deseado persistido en backend y resincronización explícita al reconectar; acordar política de sesiones antes de firmware.",
-      "tradeoff": "Evita comandos obsoletos retenidos pero exige mecanismo de re-sincronización."
+      "contacts": "Persist desired contacts in backend and explicitly replay latest revision after reconnect; never replay stale retained command.",
+      "retry": "Node retries pending events with exponential backoff and jitter.",
+      "pending": [
+        "queue capacity",
+        "message/session expiry",
+        "retry backoff values",
+        "exact LWT state format"
+      ]
     },
     "security": {
-      "status": "PROPOSED/PENDING",
+      "status": "APPROVED_BASE_POLICY; OPERATIONS_PENDING",
       "requirements": [
-        "credenciales únicas y revocables por nodo",
-        "ACL mínima por tópicos exactos",
-        "TLS con validación de certificado si se expone a red pública",
-        "no exponer secretos/PII en logs"
+        "unique revocable credentials per node",
+        "least-privilege per-node ACL using deviceId and up/down direction",
+        "TLS with server certificate validation when broker is publicly exposed",
+        "no credentials or PII in topics or logs"
       ],
-      "choices": [
-        "aprovisionamiento/rotación",
-        "ACL topic map",
-        "TLS/certificados y exposición del broker"
+      "pending": [
+        "operational provisioning and rotation procedure",
+        "broker-specific ACL verification tests"
       ]
     },
     "applicationAck": {
-      "status": "DOCUMENTED_INVARIANT; PAYLOAD PENDING",
+      "status": "APPROVED_SEMANTICS; PAYLOAD_SCHEMA_PENDING",
       "brokerPubAck": "PUBACK solo confirma recepción/aceptación en MQTT; no prueba persistencia PostgreSQL.",
       "commitOrdering": "Persistir y confirmar commit PostgreSQL antes de publicar ACK de aplicación.",
       "databaseUnavailable": "No emitir ACK que implique persistencia si PostgreSQL no confirmó commit.",
-      "duplicate": "Si el mismo evento ya está persistido, re-ACK sin duplicar evento ni efectos.",
+      "duplicate": "Re-ACK already-persisted duplicate without duplicate event or side effects, only after confirmed commit.",
       "candidateAckSchema": {
         "$ref": "#/$defs/EventApplicationAckMessage"
-      }
+      },
+      "qos": "1"
     },
     "messages": [
       {
         "name": "event.publish",
         "direction": "node → Mosquitto → backend",
-        "topicTemplate": null,
-        "topicStatus": "PROPOSED/PENDING",
+        "topicTemplate": "ruedalerta/v1/nodes/{deviceId}/up/event.publish",
+        "topicStatus": "APPROVED_NAMESPACE; MESSAGE_TYPE_MAPPING_CANDIDATE",
         "qosCandidate": "1",
-        "qosStatus": "PROPOSED/PENDING",
+        "qosStatus": "APPROVED_QOS_1",
         "schema": {
           "$ref": "#/$defs/NodeEventMessage"
         },
         "status": "PROPOSED/PENDING",
-        "note": "Deduplicar por identidad de nodo acordada + UUID estable del evento."
+        "note": "QoS 1; stable event/message ID, idempotent persistence and application ACK semantics. Exact payload schema pending.",
+        "retain": false,
+        "retainStatus": "APPROVED"
       },
       {
         "name": "event.application-ack",
         "direction": "backend → Mosquitto → node",
-        "topicTemplate": null,
-        "topicStatus": "PROPOSED/PENDING",
+        "topicTemplate": "ruedalerta/v1/nodes/{deviceId}/down/event.application-ack",
+        "topicStatus": "APPROVED_NAMESPACE; MESSAGE_TYPE_MAPPING_CANDIDATE",
         "qosCandidate": "1",
-        "qosStatus": "PROPOSED/PENDING",
+        "qosStatus": "APPROVED_QOS_1",
         "schema": {
           "$ref": "#/$defs/EventApplicationAckMessage"
         },
         "status": "PROPOSED/PENDING",
-        "note": "Solo tras commit PostgreSQL; si ya persistido, re-ACK sin duplicar efectos."
+        "note": "QoS 1; publish only after PostgreSQL commit; repeat for already-persisted duplicate without repeated side effects.",
+        "retain": false,
+        "retainStatus": "APPROVED"
       },
       {
         "name": "location.request",
         "direction": "backend → Mosquitto → node",
-        "topicTemplate": null,
-        "topicStatus": "PROPOSED/PENDING",
+        "topicTemplate": "ruedalerta/v1/nodes/{deviceId}/down/location.request",
+        "topicStatus": "APPROVED_NAMESPACE; MESSAGE_TYPE_MAPPING_CANDIDATE",
         "qosCandidate": "1",
-        "qosStatus": "PROPOSED/PENDING",
+        "qosStatus": "APPROVED_QOS_1",
         "schema": {
           "$ref": "#/$defs/LocationRequestMessage"
         },
         "status": "PROPOSED/PENDING",
-        "note": "Comando correlacionado desde REST; timeout/offline/tardío pendientes."
+        "note": "REST persists then returns 202 + requestId; publish correlated request with deadline. Exact payload and timeout states remain pending.",
+        "retain": false,
+        "retainStatus": "APPROVED"
       },
       {
         "name": "location.response",
         "direction": "node → Mosquitto → backend",
-        "topicTemplate": null,
-        "topicStatus": "PROPOSED/PENDING",
+        "topicTemplate": "ruedalerta/v1/nodes/{deviceId}/up/location.response",
+        "topicStatus": "APPROVED_NAMESPACE; MESSAGE_TYPE_MAPPING_CANDIDATE",
         "qosCandidate": "1",
-        "qosStatus": "PROPOSED/PENDING",
+        "qosStatus": "APPROVED_QOS_1",
         "schema": {
           "$ref": "#/$defs/LocationResponseMessage"
         },
         "status": "PROPOSED/PENDING",
-        "note": "No presentar posición antigua como actual."
+        "note": "Echo requestId; include coordinates and capturedAt when known. Persist response before WS; late response remains historical, never current.",
+        "retain": false,
+        "retainStatus": "APPROVED"
       },
       {
         "name": "contacts.desired",
         "direction": "backend → Mosquitto → node",
-        "topicTemplate": null,
-        "topicStatus": "PROPOSED/PENDING",
+        "topicTemplate": "ruedalerta/v1/nodes/{deviceId}/down/contacts.desired",
+        "topicStatus": "APPROVED_NAMESPACE; MESSAGE_TYPE_MAPPING_CANDIDATE",
         "qosCandidate": "1",
-        "qosStatus": "PROPOSED/PENDING",
+        "qosStatus": "APPROVED_QOS_1",
         "schema": {
           "$ref": "#/$defs/ContactsDesiredMessage"
         },
         "status": "PROPOSED/PENDING",
-        "note": "Lista/revisión deseada; nodo offline conserva configuración previa."
+        "note": "Backend persists desired revision and explicitly replays latest revision after reconnect. Never retain contact/PII payload.",
+        "retain": false,
+        "retainStatus": "APPROVED"
       },
       {
         "name": "contacts.applied",
         "direction": "node → Mosquitto → backend",
-        "topicTemplate": null,
-        "topicStatus": "PROPOSED/PENDING",
+        "topicTemplate": "ruedalerta/v1/nodes/{deviceId}/up/contacts.applied",
+        "topicStatus": "APPROVED_NAMESPACE; MESSAGE_TYPE_MAPPING_CANDIDATE",
         "qosCandidate": "1",
-        "qosStatus": "PROPOSED/PENDING",
+        "qosStatus": "APPROVED_QOS_1",
         "schema": {
           "$ref": "#/$defs/ContactsAppliedMessage"
         },
         "status": "PROPOSED/PENDING",
-        "note": "No marcar aplicada hasta confirmación de la revisión exacta."
+        "note": "Confirm exact revision received/applied; exact payload fields remain pending.",
+        "retain": false,
+        "retainStatus": "APPROVED"
       },
       {
         "name": "node.connectivity",
         "direction": "node/LWT → Mosquitto → backend",
-        "topicTemplate": null,
-        "topicStatus": "PROPOSED/PENDING",
+        "topicTemplate": "ruedalerta/v1/nodes/{deviceId}/up/node.connectivity",
+        "topicStatus": "APPROVED_NAMESPACE; MESSAGE_TYPE_MAPPING_CANDIDATE",
         "qosCandidate": "1",
         "qosStatus": "PROPOSED/PENDING",
         "schema": {
           "$ref": "#/$defs/ConnectivityMessage"
         },
         "status": "PROPOSED/PENDING",
-        "note": "Última comunicación conocida; no equivale a persistencia de eventos."
+        "note": "Only non-sensitive connectivity/LWT state may be retained; exact state vocabulary and timestamp remain pending.",
+        "retain": true,
+        "retainStatus": "APPROVED"
       },
       {
         "name": "notification.sms-attempt",
         "direction": "node → Mosquitto → backend",
-        "topicTemplate": null,
-        "topicStatus": "PROPOSED/PENDING",
+        "topicTemplate": "ruedalerta/v1/nodes/{deviceId}/up/notification.sms-attempt",
+        "topicStatus": "APPROVED_NAMESPACE; MESSAGE_TYPE_MAPPING_CANDIDATE",
         "qosCandidate": "1",
         "qosStatus": "PROPOSED/PENDING",
         "schema": {
           "$ref": "#/$defs/SmsAttemptResultMessage"
         },
         "status": "PROPOSED/PENDING",
-        "note": "Node owns SMS attempt; Wi-Fi demo is simulation only."
+        "note": "Node owns SMS independently of MQTT and reports known result on reconnect; never claim delivery without evidence.",
+        "retain": false,
+        "retainStatus": "APPROVED"
       }
-    ]
+    ],
+    "payloadEnvelope": {
+      "status": "APPROVED_COMMON_FIELDS; MESSAGE_SCHEMAS_PENDING",
+      "encoding": "UTF-8 JSON",
+      "fields": [
+        "schemaVersion",
+        "stable messageId",
+        "correlationId for request/response",
+        "timestamp only when known"
+      ],
+      "pending": "Exact fields, formats, ranges and per-message schemas."
+    }
   },
   "$defs": {
     "WebSocketEnvelope": {
       "title": "WebSocketEnvelope",
       "type": "object",
-      "description": "PROPOSED/PENDING — envelope server→cliente; autenticación, correlación y timestamps pendientes.",
+      "description": "PROPOSED/PENDING — full event schemas remain open. Approved common field set is messageId, type, schemaVersion, occurredAt, resourceId and data.",
       "x-contract-status": "PROPOSED/PENDING",
       "properties": {
         "schemaVersion": {
           "type": "integer",
-          "description": "PROPOSED/PENDING — versión candidata; valor y compatibilidad pendientes.",
-          "x-contract-status": "PROPOSED/PENDING",
-          "minimum": 1
-        },
-        "eventId": {
-          "type": "string",
-          "description": "PROPOSED/PENDING — ID del aviso, distinto de la identidad de negocio si se aprueba.",
-          "x-contract-status": "PROPOSED/PENDING",
-          "format": "uuid"
-        },
-        "eventType": {
-          "type": "string",
-          "description": "PROPOSED/PENDING — uno de los tipos del registro de avisos.",
-          "x-contract-status": "PROPOSED/PENDING"
-        },
-        "emittedAt": {
-          "type": "string",
-          "description": "PROPOSED/PENDING — hora de emisión server-side.",
-          "x-contract-status": "PROPOSED/PENDING",
-          "format": "date-time"
+          "minimum": 1,
+          "description": "APPROVED common envelope field; version value and compatibility policy per schema pending.",
+          "x-common-field-status": "APPROVED"
         },
         "correlationId": {
           "type": [
@@ -321,19 +359,44 @@
         },
         "data": {
           "type": "object",
-          "description": "PROPOSED/PENDING — referencia mínima al recurso; REST mantiene el dato canónico.",
-          "x-contract-status": "PROPOSED/PENDING"
+          "description": "APPROVED common envelope field; exact payload per event pending.",
+          "x-common-field-status": "APPROVED"
+        },
+        "messageId": {
+          "type": "string",
+          "description": "APPROVED common envelope field; format and generation details pending.",
+          "x-common-field-status": "APPROVED"
+        },
+        "type": {
+          "type": "string",
+          "description": "APPROVED common envelope field; exact event types remain per-event contract.",
+          "x-common-field-status": "APPROVED"
+        },
+        "occurredAt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time",
+          "description": "APPROVED common envelope field; include only when known.",
+          "x-common-field-status": "APPROVED"
+        },
+        "resourceId": {
+          "type": "string",
+          "description": "APPROVED common envelope field; exact resource semantics per event pending.",
+          "x-common-field-status": "APPROVED"
         }
       },
       "additionalProperties": true,
       "required": [
+        "messageId",
+        "type",
         "schemaVersion",
-        "eventId",
-        "eventType",
-        "emittedAt",
+        "resourceId",
         "data"
       ],
-      "x-required-fields-status": "PROPOSED/PENDING"
+      "x-required-fields-status": "PROPOSED/PENDING",
+      "x-common-fields-status": "APPROVED"
     },
     "WsEventRegisteredData": {
       "title": "WsEventRegisteredData",
@@ -735,20 +798,22 @@
     "MqttEnvelope": {
       "title": "MqttEnvelope",
       "type": "object",
-      "description": "PROPOSED/PENDING — envelope nodo↔backend; wire format, sesión y versionado MQTT pendientes.",
+      "description": "PROPOSED/PENDING — full per-message wire schemas remain open. Approved common envelope fields: UTF-8 JSON schemaVersion, stable messageId, correlationId for request/response and timestamp only when known.",
       "x-contract-status": "PROPOSED/PENDING",
       "properties": {
         "schemaVersion": {
           "type": "integer",
-          "description": "PROPOSED/PENDING — versión candidata; valor y migración pendientes.",
+          "description": "APPROVED common field; exact value/version migration policy pending.",
           "x-contract-status": "PROPOSED/PENDING",
-          "minimum": 1
+          "minimum": 1,
+          "x-common-field-status": "APPROVED"
         },
         "messageId": {
           "type": "string",
-          "description": "PROPOSED/PENDING — ID estable del mensaje para deduplicación/observabilidad; formato pendiente.",
+          "description": "APPROVED common field: stable message identifier; exact format pending.",
           "x-contract-status": "PROPOSED/PENDING",
-          "format": "uuid"
+          "format": "uuid",
+          "x-common-field-status": "APPROVED"
         },
         "deviceId": {
           "type": "string",
@@ -760,17 +825,19 @@
             "string",
             "null"
           ],
-          "description": "PROPOSED/PENDING — ID de petición/ACK; obligatorio para request-response si se aprueba.",
-          "x-contract-status": "PROPOSED/PENDING"
+          "description": "APPROVED common field when request/response; format pending.",
+          "x-contract-status": "PROPOSED/PENDING",
+          "x-common-field-status": "APPROVED"
         },
         "sentAt": {
           "type": [
             "string",
             "null"
           ],
-          "description": "PROPOSED/PENDING — hora informada por emisor, no necesariamente confiable.",
+          "description": "Approved rule: include timestamp only when known; trust/confidence semantics and exact field format pending.",
           "x-contract-status": "PROPOSED/PENDING",
-          "format": "date-time"
+          "format": "date-time",
+          "x-common-field-status": "APPROVED"
         },
         "payload": {
           "type": "object",
@@ -785,7 +852,8 @@
         "deviceId",
         "payload"
       ],
-      "x-required-fields-status": "PROPOSED/PENDING"
+      "x-required-fields-status": "PROPOSED/PENDING",
+      "x-common-fields-status": "APPROVED"
     },
     "NodeEventPayload": {
       "title": "NodeEventPayload",
@@ -1305,5 +1373,91 @@
         }
       ]
     }
+  },
+  "approvedDecisions": {
+    "webSocket": {
+      "transport": "WSS",
+      "sameSiteAuthentication": "Prefer same-site session cookie when frontend/backend are deployed same-site.",
+      "origin": "Validate Origin against an explicit allowlist.",
+      "authorization": "Authenticate an active session; derive identity and owner/resource authorization exclusively on the server; never trust client-supplied user/resource IDs.",
+      "credentials": "Never place tokens/credentials in URLs.",
+      "fallback": "A short-lived one-time WS ticket is conditional only when same-site cookie auth is not viable; requires a separately approved REST operation before use.",
+      "direction": "server_to_client_only",
+      "delivery": "Notify only after persistence; no durable replay; REST is canonical and used for resynchronization.",
+      "commonEnvelope": [
+        "messageId",
+        "type",
+        "schemaVersion",
+        "occurredAt",
+        "resourceId",
+        "data"
+      ]
+    },
+    "mqtt": {
+      "identity": "Stable immutable deviceId, separate from user and vehicle IDs; unique revocable per-node credentials and least-privilege ACL.",
+      "topicPrefix": "ruedalerta/v1/nodes/{deviceId}/{direction}/{messageType}",
+      "topicRules": "No leading slash; direction is split into up/down; no credentials or PII in topics/logs.",
+      "payload": "UTF-8 JSON with schemaVersion, stable messageId, correlationId for request/response, and timestamp only when known.",
+      "qos": {
+        "critical": "QoS 1 for critical event/control/application-ACK messages; consumers must be idempotent."
+      },
+      "ack": "MQTT PUBACK is not a database commit. Publish application ACK only after PostgreSQL commit; re-ACK already-persisted duplicates without duplicate effects.",
+      "retain": "Retain only non-sensitive connectivity/LWT state. Never retain events, commands, contacts, or PII-bearing payloads.",
+      "reconnect": "Persist desired contacts in backend and replay latest revision explicitly after node reconnect; do not replay stale retained command.",
+      "sessions": {
+        "backend": "stable client ID, persistent MQTT session, broker disk persistence",
+        "node": "clean session is allowed because durable event queue is on node flash and desired contacts are replayed explicitly"
+      },
+      "retry": "Exponential backoff with jitter for pending node events; queue/expiry/backoff limits remain pending.",
+      "security": "Use TLS with server certificate validation when broker is exposed on a public network.",
+      "version": "If MQTT 5 compatibility is not proven in firmware, use MQTT 3.1.1 baseline; compatibility test remains pending."
+    },
+    "location": {
+      "rest": "Persist request and return 202 with requestId.",
+      "mqtt": "Publish request with same correlation and a deadline.",
+      "response": "Node echoes requestId and includes coordinates and capturedAt when known.",
+      "ordering": "Persist response before WS notification; late response is historical, never current.",
+      "pending": "Exact timeout/deadline statuses and late-response deletion policy."
+    },
+    "reassignment": {
+      "rest": "Return 202 with transitionId.",
+      "authority": "Old assignment stays authoritative until exact revision is acknowledged by node.",
+      "fencing": "Carry assignment generation/epoch in messages and events to keep late/offline events associated with prior assignment.",
+      "offline": "Keep transition pending on offline/failure.",
+      "pending": "Exact timeout/cancel/queue-barrier semantics."
+    },
+    "photos": {
+      "transport": "REST only; never MQTT/WS.",
+      "upload": "Backend-mediated MVP upload to private bucket; database stores object reference.",
+      "read": "Authorize owner before access and use short-lived signed retrieval URL; no permanent public URL.",
+      "delete": "Atomically promote replacement primary, then clean bucket object safely/retry.",
+      "limits": "Keep 10 photos and 10 MB per photo; decimal-vs-binary unit unresolved; exact MIME/failure compensation pending."
+    },
+    "notifications": {
+      "email": "Backend attempts email only after event persistence.",
+      "sms": "Node owns SMS independently of MQTT and reports result after reconnect. Wi-Fi demo simulates SMS only; not cellular SMS or proof of delivery.",
+      "delivery": "Do not report delivered without provider/channel evidence.",
+      "outbox": "Use for recoverable backend email only if retry/idempotency/PII lifecycle is explicitly approved; current use/lifecycle remains pending."
+    },
+    "verification": {
+      "sharedFixtures": "JSON/schema examples and positive/negative fixtures shared across backend, firmware simulator/Wokwi and frontend.",
+      "integrationScenarios": [
+        "ACL",
+        "duplicate events",
+        "offline/reconnect",
+        "stale/late location",
+        "reassignment race",
+        "authorized private photos",
+        "notification status"
+      ],
+      "status": "Tests have not been run; full contract remains PROPOSED/PENDING."
+    }
+  },
+  "contractBoundaries": {
+    "status": "APPROVED_BASE_DECISIONS; FULL_CONTRACT_PENDING",
+    "location": "202 + requestId; MQTT correlation/deadline; capturedAt when known; persist before WS; late result historical.",
+    "reassignment": "202 + transitionId; old assignment remains authoritative until exact revision ACK; generation/epoch in messages/events.",
+    "photos": "REST-only, backend-mediated private-bucket upload, DB object reference, owner-authorized short-lived signed read, atomic primary promotion then safe cleanup.",
+    "notifications": "Backend email post-event persistence; node SMS offline from MQTT and reports after reconnect; no delivery claim without evidence; outbox lifecycle pending."
   }
 }

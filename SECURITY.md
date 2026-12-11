@@ -17,9 +17,9 @@ Aún no se ha definido qué versiones reciben soporte de seguridad ni sus period
 Estos son objetivos de diseño y verificación, no garantías de una implementación existente:
 
 - Autenticar personas y nodos; verificar en el backend que cada usuario esté autorizado para consultar o modificar el nodo y los datos solicitados.
-- Diseñar credenciales únicas y revocables por nodo, con permisos limitados a sus operaciones y temas MQTT autorizados. El aprovisionamiento, almacenamiento, rotación y revocación están pendientes de definición.
+- Diseñar credenciales únicas y revocables por nodo, con permisos limitados a sus operaciones y temas MQTT autorizados. El patrón base está aprobado; procedimiento operativo de aprovisionamiento/rotación y prueba de ACL quedan pendientes y no están implementados.
 - Proteger las comunicaciones y restringir el acceso a las interfaces expuestas a internet. Definir expresamente cuáles son públicas; mantener la base de datos y las interfaces de administración privadas por defecto como objetivo de diseño, sujeto al despliegue elegido.
-- Para el WebSocket frontend–backend previsto para el MVP, autenticar la conexión y autorizar los avisos según la propiedad del recurso. Derivar suscripciones de la identidad autenticada; no confiar solo en un `nodeId` proporcionado por el cliente ni incluir credenciales en URLs o logs. El origen permitido, la revalidación de sesión y los límites de conexión/mensajes deben definirse en el contrato antes de implementar.
+- Para WebSocket usar WSS, preferir cookie de sesión same-site cuando frontend/backend se despliegan same-site y validar `Origin` contra allowlist explícita. Validar sesión activa y derivar identidad/permisos de propietario en servidor; nunca confiar en IDs arbitrarios del cliente ni enviar tokens por URL. Ticket WS corto de un solo uso es fallback únicamente si same-site no es viable y requiere aprobar una operación REST nueva. Revalidación, heartbeat y límites de conexión/mensaje/rate quedan pendientes antes de implementar.
 - Autorizar y validar los cambios en contactos de emergencia y configuración de alertas; diseñar un registro de auditoría que evite exponer datos sensibles.
 - Mantener credenciales y secretos fuera del código, de los registros y del control de versiones.
 - Proteger las coordenadas, contactos y demás datos personales; definir permisos, retención y eliminación.
@@ -30,8 +30,8 @@ La integración directa con ECU 911 sigue sujeta a validación. El prototipo no 
 
 ## Requisitos de seguridad pendientes por decisiones recientes
 
-- Proteger el acceso a imágenes privadas del propietario también frente a acceso directo por URL; validar carga y contenido de archivos. El proveedor y mecanismo de autorización siguen pendientes.
-- Proteger y sincronizar los teléfonos almacenados en el nodo; un contacto eliminado podría recibir SMS hasta que el cambio se aplique. No registrar contraseñas, teléfonos, coordenadas ni contenido sensible innecesariamente.
+- Fotos: REST solamente, upload mediado por backend a bucket privado; guardar referencia; lectura solo tras autorización de propietario y URL firmada corta, nunca URL pública permanente. Al borrar, promoción primaria atómica y limpieza posterior con reintento seguro. MIME/unidad/fallo de carga exactos pendientes.
+- Proteger y sincronizar teléfonos del nodo. Backend persiste/reenvía explícitamente la revisión vigente al reconectar; no retener contactos o PII en broker. Un contacto eliminado podría recibir SMS hasta que la nueva revisión se aplique. No registrar contraseñas, teléfonos, coordenadas ni contenido sensible innecesariamente.
 - Al eliminar cuentas, bloquear procesamiento y coordinar revocación de credenciales MQTT antes de finalizar; no afirmar revocación si el broker no la confirmó. Retención de respaldos y fallos permanentes quedan pendientes o fuera del MVP.
 - Eliminar datos de contacto de intentos conservados cuando se borra el contacto y proteger las marcas mínimas que evitan recreación de eventos; especificación y pruebas pendientes.
 
@@ -39,4 +39,4 @@ Estos son requisitos de diseño, no controles implementados o validados. Véanse
 
 ## Antes de desplegar
 
-El procedimiento concreto dependerá de las tecnologías y la arquitectura elegidas. Antes de exponer una instalación, se deberá verificar la autenticación y autorización —incluidas las conexiones y suscripciones WebSocket—, la protección de comunicaciones, la gestión de secretos, la privacidad de datos y la recuperación ante fallos. Los avisos WebSocket no sustituyen los datos persistidos ni garantizan recepción por clientes desconectados; el estado debe poder recuperarse por HTTP/REST.
+El procedimiento concreto dependerá de las tecnologías y la arquitectura elegidas. Antes de exponer una instalación, se deberá verificar implementación de WSS/Origin allowlist/owner filtering, ACL MQTT por nodo, TLS/certificado, secretos, privacidad de bucket y recuperación ante fallos. Las decisiones aprobadas no son controles implementados; WS no da replay y REST permite resincronizar. Los avisos WebSocket no sustituyen los datos persistidos ni garantizan recepción por clientes desconectados; el estado debe poder recuperarse por HTTP/REST.

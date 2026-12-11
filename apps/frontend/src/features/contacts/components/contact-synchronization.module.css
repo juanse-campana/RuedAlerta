@@ -1,0 +1,67 @@
+.synchronization {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.heading {
+  margin: 0;
+  color: var(--foreground);
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.node {
+  display: grid;
+  gap: 0.125rem;
+  margin: 0;
+}
+
+.nodeDetail {
+  display: grid;
+  gap: 0.125rem;
+  min-width: 0;
+}
+
+.detailLabel {
+  color: color-mix(in srgb, var(--foreground) 72%, var(--background));
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.nodeValue {
+  min-width: 0;
+  margin: 0;
+  color: var(--foreground);
+  overflow-wrap: anywhere;
+}
+
+.stages {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.stage {
+  display: grid;
+  align-content: start;
+  gap: 0.75rem;
+  min-width: 0;
+  border: 1px solid color-mix(in srgb, var(--foreground) 18%, var(--background));
+  border-radius: var(--radius-md);
+  padding: 1rem;
+  background: var(--background);
+}
+
+.stageHeading {
+  margin: 0;
+  color: var(--foreground);
+  font-size: 1rem;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.warning {
+  max-width: 72ch;
+}

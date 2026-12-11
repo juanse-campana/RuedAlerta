@@ -1,0 +1,58 @@
+.header {
+  display: grid;
+  gap: 1.5rem;
+  margin-block-end: 1.5rem;
+}
+
+.topRow {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 1rem 1.5rem;
+}
+
+.copy {
+  flex: 1 1 24rem;
+  min-width: 0;
+  max-width: 54rem;
+}
+
+.eyebrow {
+  margin: 0 0 0.35rem;
+  color: var(--brand-blue);
+  font-size: 0.78rem;
+  font-weight: 900;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.title {
+  max-width: 48rem;
+  margin: 0;
+  font-size: clamp(2rem, 4.5vw, 3.5rem);
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+}
+
+.description {
+  max-width: 48rem;
+  margin: 1rem 0 0;
+  color: color-mix(in srgb, var(--foreground) 72%, transparent);
+  font-size: clamp(1rem, 1.7vw, 1.15rem);
+  line-height: 1.65;
+}
+
+.actions {
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-left: auto;
+}
+
+.context {
+  display: grid;
+  gap: 1.5rem;
+  min-width: 0;
+}

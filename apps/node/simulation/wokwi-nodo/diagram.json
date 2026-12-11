@@ -1,0 +1,93 @@
+{
+  "version": 1,
+  "author": "Grupo 4 - RuedAlerta",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "board-esp32-devkit-c-v4",
+      "id": "esp",
+      "top": 0,
+      "left": 0,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-mpu6050",
+      "id": "imu1",
+      "top": -110,
+      "left": -120,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-slide-switch",
+      "id": "contacto",
+      "top": 40,
+      "left": -150,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "vibracion",
+      "top": 120,
+      "left": -160,
+      "attrs": { "color": "yellow", "label": "Vibracion" }
+    },
+    {
+      "type": "wokwi-potentiometer",
+      "id": "bat",
+      "top": 190,
+      "left": -150,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led_sirena",
+      "top": 20,
+      "left": 180,
+      "attrs": { "color": "red", "label": "Sirena" }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r_sirena",
+      "top": 90,
+      "left": 180,
+      "attrs": { "value": "330" }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led_estado",
+      "top": 140,
+      "left": 180,
+      "attrs": { "color": "green", "label": "Estado" }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r_estado",
+      "top": 210,
+      "left": 180,
+      "attrs": { "value": "330" }
+    }
+  ],
+  "connections": [
+    [ "esp:TX", "$serialMonitor:RX", "", [] ],
+    [ "esp:RX", "$serialMonitor:TX", "", [] ],
+    [ "imu1:VCC", "esp:3V3", "red", [] ],
+    [ "imu1:GND", "esp:GND.1", "black", [] ],
+    [ "imu1:SDA", "esp:21", "blue", [] ],
+    [ "imu1:SCL", "esp:22", "purple", [] ],
+    [ "contacto:1", "esp:3V3", "red", [] ],
+    [ "contacto:2", "esp:34", "orange", [] ],
+    [ "contacto:3", "esp:GND.1", "black", [] ],
+    [ "vibracion:1.l", "esp:3V3", "red", [] ],
+    [ "vibracion:2.l", "esp:27", "gold", [] ],
+    [ "bat:VCC", "esp:3V3", "red", [] ],
+    [ "bat:GND", "esp:GND.1", "black", [] ],
+    [ "bat:SIG", "esp:35", "green", [] ],
+    [ "esp:25", "r_sirena:1", "red", [] ],
+    [ "r_sirena:2", "led_sirena:A", "red", [] ],
+    [ "led_sirena:C", "esp:GND.2", "black", [] ],
+    [ "esp:33", "r_estado:1", "green", [] ],
+    [ "r_estado:2", "led_estado:A", "green", [] ],
+    [ "led_estado:C", "esp:GND.2", "black", [] ]
+  ],
+  "dependencies": {}
+}

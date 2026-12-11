@@ -15,7 +15,7 @@ Los eventos contemplados son movimiento no autorizado, impacto y caída. La ubic
 3. Cuando exista conectividad, el nodo intenta publicar los eventos pendientes mediante MQTT.
 4. El backend procesa el evento y, tras confirmar su almacenamiento en PostgreSQL, publica una confirmación de aplicación vinculada al evento y al nodo.
 5. El nodo valida la confirmación correspondiente y solo entonces marca el evento como entregado y libera su espacio según la implementación elegida.
-6. Si falta la confirmación o ocurre una desconexión, el evento permanece pendiente y podrá reenviarse con el mismo identificador.
+6. Si falta la confirmación o ocurre una desconexión, el evento permanece pendiente y podrá reenviarse con el mismo identificador; usar backoff exponencial con jitter (valores y límites pendientes).
 
 La confirmación MQTT del broker **no sustituye** la confirmación del backend de que se guardó en la base de datos. Si se pierde la confirmación del backend, el reenvío puede repetir el mensaje: el backend deberá procesarlo de forma idempotente y poder confirmar nuevamente un evento ya almacenado sin crear otro registro.
 
@@ -47,17 +47,17 @@ La confirmación MQTT del broker **no sustituye** la confirmación del backend d
 - Momento de ocurrencia y estado de confiabilidad de la hora, cuando estén disponibles.
 - Ubicación y momento de obtención, cuando estén disponibles y se decida adjuntarlos; no inventar coordenadas ni presentar una posición antigua como actual.
 
-El formato MQTT, el mecanismo concreto de identidad segura y los campos adicionales se definirán más adelante. Cada nodo tendrá credenciales propias revocables y permisos mínimos por tema; las conexiones expuestas a internet utilizarán TLS con validación del certificado del servidor. La confirmación de almacenamiento no significa que un contacto haya recibido una alerta.
+El payload común MQTT será UTF-8 JSON con `schemaVersion`, `messageId` estable, `correlationId` para request/response y timestamp solo cuando conocido; schemas/campos exactos por mensaje siguen pendientes. Cada nodo usa `deviceId` físico inmutable y credenciales únicas/revocables con ACL mínima. Prefijo aprobado, sin slash inicial: `ruedalerta/v1/nodes/{deviceId}/{direction}/{messageType}`. Broker público requiere TLS con validación del certificado. Mensajes sin credenciales/PII en topics/logs. QoS 1 para evento/control/ACK crítico; MQTT PUBACK no prueba almacenamiento. La confirmación de almacenamiento no significa que un contacto haya recibido una alerta.
 
 ## SMS y contactos sin MQTT
 
 Ante movimiento no autorizado, impacto o caída, el nodo intentará enviar SMS a todos los contactos de la última lista recibida, aunque no tenga MQTT. El módem, SIM, servicio, cobertura, energía y compatibilidad con las redes deben validarse; no se garantiza envío ni recepción. Sin contactos no hay destinatarios. Ante ausencia temporal de cobertura se conservarán y reintentará el envío pendiente; límites y tratamiento de resultados inciertos y duplicados están pendientes.
 
-Los cambios de contactos se enviarán al nodo, se confirmará su aplicación y se informará si la sincronización está pendiente. Desconectado usará la última lista recibida; un contacto eliminado podría recibir SMS hasta que se actualice. La lista debe protegerse, persistirse y recuperarse; sus versiones, capacidad y protocolo aún no se han diseñado. El nodo comunicará al backend el resultado conocido de los intentos cuando recupere conectividad, sin afirmar recepción sin evidencia.
+Los cambios de contactos se enviarán al nodo, se confirmará su aplicación y se informará si la sincronización está pendiente. Desconectado usará la última lista recibida; un contacto eliminado podría recibir SMS hasta que se actualice. La lista debe protegerse y persistirse en backend; el nodo aplica la revisión exacta y confirma su ID/revisión. No retener mensajes de contactos: al reconectar, backend reenvía explícitamente la revisión vigente; no reproducir un comando retained obsoleto. La estructura de campos sigue pendiente. El nodo comunicará al backend el resultado conocido de los intentos cuando recupere conectividad, sin afirmar recepción sin evidencia.
 
 ## Reasignación a otro vehículo
 
-Cada evento deberá conservar el vehículo asociado cuando ocurrió. Antes de completar una reasignación, los eventos pendientes del nodo deben sincronizarse y recibir confirmación de aplicación. Sin conexión o sin confirmación de que la cola se sincronizó, el sistema no completará la reasignación. Se necesita diseñar una barrera coordinada nodo-backend para los eventos generados durante el cambio; el mecanismo, el cambio físico y las excepciones por pérdida o daño del nodo siguen pendientes.
+Cada evento conserva la asociación/generación vigente cuando ocurrió. La reasignación responde `202` + `transitionId`; la asociación anterior sigue autoritativa hasta ACK del nodo para la revisión exacta, y mensajes/eventos incluyen generación/época para que los eventos tardíos no se atribuyan al vehículo nuevo. Offline/fallo deja la transición pendiente. Timeout, cancelación, barrera/cola exacta y excepciones físicas siguen pendientes.
 
 ## Pruebas propuestas pendientes
 
@@ -68,7 +68,7 @@ Cada evento deberá conservar el vehículo asociado cuando ocurrió. Antes de co
 - Confirmación inválida o de otro evento: no liberar el evento pendiente.
 - Broker accesible con backend o PostgreSQL no disponible: no interpretar el acuse MQTT como confirmación de almacenamiento.
 - Falta de ubicación o de hora confiable: registrar la condición sin inventar datos.
-- Reasignación: bloquear sin sincronización, verificar eventos durante la transición y conservar la asociación histórica tras completar el cambio.
+- Reasignación: responder con transición asíncrona, conservar la asociación anterior hasta ACK exacto de revisión y llevar generación/época en mensajes/eventos; probar evento tardío de generación anterior. Cancelación, timeout y detalle de barrera pendientes.
 - Cola llena y corte durante escritura: verificar la política y la recuperación **después de que se definan**.
 
 Estas pruebas no se han ejecutado y no reemplazan los [escenarios globales](../../../docs/escenarios-de-prueba.md).
@@ -76,7 +76,7 @@ Estas pruebas no se han ejecutado y no reemplazan los [escenarios globales](../.
 ## Decisiones pendientes y límites
 
 - Elegir mecanismo de almacenamiento, partición, capacidad, desgaste admisible y comportamiento cuando la cola esté llena o se detecten datos corruptos.
-- Definir reintentos, orden de envío, QoS, formato de mensajes, tiempos, generación de identidades y protección de confirmaciones.
+- Definir schemas/campos por mensaje, límites de cola/expiry/backoff. QoS 1 crítico y formato común UTF-8 JSON aprobados. La sesión del nodo puede ser limpia porque flash conserva la cola; MQTT 3.1.1 será baseline solo si compatibilidad MQTT 5 no se demuestra. No marcar la prueba como realizada.
 - Definir la fuente y sincronización de hora, y qué hacer si la posición es antigua o no existe.
 - Acordar detección de eventos, manejo de falsas alarmas, módem, SMS, sincronización y límites de reintentos; la integración ECU 911 continúa sujeta a viabilidad.
 - Definir cómo medir disponibilidad y diferenciar conectividad Wi‑Fi, sesión MQTT y funcionamiento del backend; los umbrales de health check no están acordados.
