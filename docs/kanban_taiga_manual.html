@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>RuedAlerta — Kanban para Taiga</title>
+  <style>
+    :root{--ink:#172b35;--muted:#58717d;--line:#d6e2e5;--paper:#f3f7f7;--white:#fff;--teal:#087e83;--teal-dark:#075c63;--blue:#e8f4f6;--amber:#fff3d8;--red:#a53b36;--shadow:0 8px 24px #17313a12}
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    a{color:var(--teal-dark)}button{font:inherit}.wrap{max-width:1480px;margin:auto;padding:24px}.hero{background:linear-gradient(135deg,#073b4c,#087e83);color:white;padding:30px clamp(20px,4vw,52px);border-radius:22px;box-shadow:var(--shadow)}
+    .eyebrow{font-size:.76rem;text-transform:uppercase;letter-spacing:.12em;font-weight:800;color:#b8e8e5}.hero h1{font-size:clamp(1.9rem,4vw,3.1rem);line-height:1.1;margin:7px 0 12px}.hero p{max-width:850px;color:#e2f4f2;margin:4px 0 18px}.hero .copy-line{max-width:850px}.hero .copy-value{color:#fff}.hero .copy-btn{background:#fff;color:var(--teal-dark)}
+    .nav{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 24px}.nav a{background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 13px;text-decoration:none;font-weight:700;font-size:.9rem}
+    section{margin:28px 0}.section-head{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:13px}.section-head h2{margin:0;font-size:1.45rem}.section-head p{margin:0;color:var(--muted);font-size:.9rem}
+    .panel,.column,.story,.role-card,.policy-card{background:var(--white);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}.panel{padding:18px;margin:12px 0}.panel h3{margin:0 0 10px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field{min-width:0}.label{font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:800;margin-bottom:5px}
+    .copy-line{display:flex;align-items:flex-start;gap:10px;border:1px solid var(--line);border-radius:10px;padding:9px 10px;background:#fbfdfd;min-width:0}.copy-value{white-space:pre-wrap;overflow-wrap:anywhere;flex:1;min-width:0}.copy-btn{flex:none;cursor:pointer;border:1px solid #b6d0d3;border-radius:8px;background:var(--blue);color:var(--teal-dark);font-weight:800;font-size:.79rem;padding:6px 9px}.copy-btn:hover{background:#d7edef}.copy-btn:focus-visible,a:focus-visible{outline:3px solid #f2bb4d;outline-offset:2px}.copy-line.multiline{align-items:flex-start}.copy-line.multiline .copy-value{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.89rem}
+    .notice{border-left:5px solid #d29314;background:var(--amber);padding:13px 15px;border-radius:10px;margin:14px 0}.notice .copy-line{background:#fffaf0}.notice strong{display:block;margin-bottom:6px}
+    .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.step{border:1px solid var(--line);background:#fff;border-radius:14px;padding:15px}.step .num{font-size:.76rem;color:var(--teal);font-weight:900;text-transform:uppercase;letter-spacing:.1em}.step h3{margin:4px 0 8px;font-size:1rem}.step .copy-line{margin-top:8px}
+    .board-scroll{overflow-x:auto;padding:3px 2px 12px}.board{display:grid;grid-template-columns:repeat(6,minmax(260px,1fr));gap:12px;min-width:1660px;align-items:start}.column{overflow:hidden}.column-head{padding:14px 13px 12px;background:#eaf3f4;border-bottom:1px solid var(--line)}.column-title{font-size:1rem;font-weight:900}.column .copy-line{margin-top:7px;background:#fff}.limit{display:flex;align-items:center;gap:7px;margin-top:8px;color:var(--muted);font-size:.82rem}.limit .copy-line{margin:0;flex:1}.cards{padding:10px;min-height:115px}.story{box-shadow:none;padding:12px;margin:0 0 10px;border-radius:12px}.story.blocked{border-color:#e2a49e;background:#fff9f8}.story-head{display:flex;align-items:flex-start;gap:6px}.story-head .copy-line{flex:1}.story-head .copy-value{font-weight:800;font-size:.93rem}.pill{display:inline-flex;border-radius:999px;padding:3px 8px;background:#fce2df;color:#8c2d28;font-weight:900;font-size:.68rem;text-transform:uppercase;letter-spacing:.05em}.meta-row{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:7px}.meta-row .copy-line{font-size:.78rem;padding:6px}.story details{margin-top:8px}.story summary{cursor:pointer;color:var(--teal-dark);font-weight:800;font-size:.82rem}.story details .field{margin-top:8px}.empty{color:var(--muted);font-size:.83rem;padding:14px 4px}.empty .copy-line{background:#fbfdfd}
+    .policy-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.policy-card{padding:15px}.policy-card h3{margin:0 0 8px}.policy-card .field{margin-top:8px}.roles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.role-card{padding:15px}.role-card h3{margin:0 0 8px}.role-card .field{margin-top:8px}.metric{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.metric .panel{margin:0}.small{font-size:.84rem;color:var(--muted)}footer{border-top:1px solid var(--line);padding:22px 0 32px;color:var(--muted);font-size:.85rem}.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#142e36;color:#fff;border-radius:999px;padding:10px 16px;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:opacity .18s;z-index:10}.toast.show{opacity:1}
+    @media(max-width:800px){.wrap{padding:14px}.grid,.steps,.policy-grid,.roles,.metric{grid-template-columns:1fr}.section-head{display:block}.section-head p{margin-top:4px}.hero{border-radius:16px}.copy-line{gap:6px}.copy-btn{padding:6px 7px}}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="hero">
+      <div class="eyebrow">UIDE · Gestión de Proyectos de TI · TA-2.2.2</div>
+      <h1>RuedAlerta — tablero Kanban</h1>
+      <div id="hero-copy"></div>
+      <p>Guía visual para crear el tablero manualmente en Taiga. Cada dato que debes pegar tiene su propio botón de copia. Este archivo no inicia sesión ni modifica Taiga.</p>
+    </header>
+    <nav class="nav" aria-label="Secciones del documento">
+      <a href="#project">Proyecto</a><a href="#setup">Configuración</a><a href="#board">Tablero</a><a href="#policies">Políticas</a><a href="#roles">Roles</a><a href="#flow">Flujo</a>
+    </nav>
+
+    <section id="project">
+      <div class="section-head"><h2>1. Datos para crear el proyecto</h2><p>Copia los campos uno a uno en Taiga.</p></div>
+      <div id="project-fields" class="panel"></div>
+    </section>
+
+    <section id="setup">
+      <div class="section-head"><h2>2. Configuración en Taiga</h2><p>Primero define estados y WIP; después carga las historias.</p></div>
+      <div class="steps" id="setup-steps"></div>
+      <div class="notice" id="wip-notice"></div>
+    </section>
+
+    <section id="board">
+      <div class="section-head"><h2>3. Vista inicial del tablero</h2><p>Las 13 historias comienzan en Backlog; muévelas al avanzar el trabajo real.</p></div>
+      <div class="board-scroll"><div class="board" id="board-columns"></div></div>
+    </section>
+
+    <section id="policies">
+      <div class="section-head"><h2>4. Políticas copiables</h2><p>Pégalas en la descripción del proyecto, wiki o cada tarjeta según convenga.</p></div>
+      <div class="policy-grid" id="policy-cards"></div>
+    </section>
+
+    <section id="roles">
+      <div class="section-head"><h2>5. Equipo y roles propuestos</h2><p>Validar antes de asignar miembros en Taiga.</p></div>
+      <div class="roles" id="role-cards"></div>
+      <div class="notice" id="assignment-note"></div>
+    </section>
+
+    <section id="flow">
+      <div class="section-head"><h2>6. Métrica de planificación</h2><p>Escenario didáctico; no es throughput medido.</p></div>
+      <div class="metric" id="metrics"></div>
+    </section>
+
+    <footer id="footer-note"></footer>
+  </main>
+  <div class="toast" id="toast" role="status" aria-live="polite">Copiado al portapapeles</div>
+
+  <script>
+    (() => {
+      const esc = (value) => String(value).replace(/[&<>"']/g, (ch) => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[ch]));
+      const line = (label, value, extra = "") => `<div class="field ${extra}"><div class="label">${esc(label)}</div><div class="copy-line"><span class="copy-value">${esc(value)}</span><button class="copy-btn" type="button" data-copy="${esc(value)}">Copiar</button></div></div>`;
+      const block = (label, value) => `<div class="field"><div class="label">${esc(label)}</div><div class="copy-line multiline"><span class="copy-value">${esc(value)}</span><button class="copy-btn" type="button" data-copy="${esc(value)}">Copiar</button></div></div>`;
+      const projectName = "RuedAlerta - TA-2.2.2 Kanban";
+      const projectDescription = "Tablero Kanban del Proyecto Integrador RuedAlerta para organizar historias de usuario, hacer visibles bloqueos y limitar el trabajo en curso. Flujo pull: Backlog → Ready → In Progress → Code Review → Testing QA → Done. Límites WIP: Ready 2, In Progress 2, Code Review 1, Testing QA 1; Backlog y Done sin límite. Aplicar DoR antes de Ready y DoD antes de Done. Las historias y responsables son propuestas para validar con el grupo; no se prometen integraciones ni entregas externas aún no verificadas.";
+      document.getElementById("hero-copy").innerHTML = line("Nombre del tablero", projectName);
+
+      document.getElementById("project-fields").innerHTML = `<div class="grid">
+        ${line("Nombre del proyecto", projectName)}
+        ${line("Visibilidad solicitada", "Público")}
+        ${block("Descripción para Taiga", projectDescription)}
+        ${line("Equipo de la materia", "Iván; integrante coordinador (nombre por completar); Juan; Ismael")}
+      </div>`;
+
+      const statuses = [
+        {name:"Backlog", wip:null, reason:"Reserva priorizada; todavía no es compromiso de inicio."},
+        {name:"Ready", wip:2, reason:"Buffer pequeño de historias listas para tomar."},
+        {name:"In Progress", wip:2, reason:"Limita la multitarea mientras se implementa."},
+        {name:"Code Review", wip:1, reason:"Hace visible y acota la cola de revisión."},
+        {name:"Testing QA", wip:1, reason:"Mantiene explícita la verificación/aceptación."},
+        {name:"Done", wip:null, reason:"Trabajo aceptado; marcar como estado cerrado si Taiga ofrece esa opción.", closed:true}
+      ];
+      const steps = [
+        {n:"Paso 1", title:"Crear el proyecto", path:"Taiga → Create project → Kanban", detail:`Nombre: ${projectName}\nVisibilidad: Público\nDescripción: pega el campo “Descripción para Taiga” de la sección anterior.`},
+        {n:"Paso 2", title:"Configurar las columnas", path:"Settings → Attributes → User story statuses", detail:"Crea, renombra y ordena exactamente estos estados: Backlog → Ready → In Progress → Code Review → Testing QA → Done. Evita duplicar estados predeterminados; si ya hay tarjetas, no borres estados con trabajo. Marca Done como cerrado/finalizado si aparece esa opción."},
+        {n:"Paso 3", title:"Configurar los límites WIP", path:"Settings → Attributes → Kanban options", detail:"Deja Backlog y Done sin límite; define Ready = 2, In Progress = 2, Code Review = 1 y Testing QA = 1. Guarda y vuelve al tablero para confirmar que los límites se muestran en las columnas."},
+        {n:"Paso 4", title:"Cargar historias", path:"Kanban → botón + de la columna Backlog → User story", detail:"Crea las historias RA-01 a RA-13 en Backlog. Para cada una pega el título, la descripción completa, la estimación, las etiquetas y, una vez que los miembros estén añadidos, asigna el liderazgo propuesto. RA-07 debe llevar la etiqueta blocked y conservarse en Backlog hasta resolver el criterio pendiente."},
+        {n:"Paso 5", title:"Validar antes de entregar", path:"Revisar tablero público sin iniciar sesión", detail:"Confirma las seis columnas, los cuatro WIP limitados, las 13 historias con puntos/etiquetas y responsables asignados, y RA-07 con marca visual de bloqueo. Copia la URL real solo después de comprobar que abre el tablero correcto."}
+      ];
+      document.getElementById("setup-steps").innerHTML = steps.map(s => `<article class="step"><div class="num">${esc(s.n)}</div><h3>${esc(s.title)}</h3>${line("Dónde",s.path)}${block("Qué pegar / hacer",s.detail)}</article>`).join("");
+      const wipText = "Nota de WIP: Taiga muestra una advertencia visual al superar el límite; el límite no impide necesariamente mover o crear otra historia. El equipo debe respetar la política, registrar excepciones y reducir el exceso antes de iniciar trabajo nuevo.";
+      document.getElementById("wip-notice").innerHTML = `<strong>Importante sobre WIP</strong>${block("Política para copiar",wipText)}`;
+
+      const stories = [
+        {id:"RA-01",title:"Acceso a cuenta verificada",module:"auth",trace:"CU-01, RF-01",points:5,owner:"Juan — backend/API/datos (propuesto)",tags:"auth",story:"Como persona usuaria, quiero crear mi cuenta, iniciar sesión y recuperar el acceso para utilizar los recursos autorizados.",criteria:["El correo se verifica antes de habilitar el acceso.","Las credenciales inválidas se rechazan.","La respuesta de recuperación no revela si la cuenta existe.","Proveedor y mecanismo concreto quedan sujetos al diseño."]},
+        {id:"RA-02",title:"Consultar mis nodos",module:"nodes",trace:"CU-02, RF-02, RF-03, RF-16, RF-20",points:3,owner:"Ismael — frontend/aceptación (propuesto)",tags:"nodes",story:"Como persona usuaria, quiero ver mis nodos y el último estado conocido para saber qué recursos puedo administrar.",criteria:["Solo aparecen nodos autorizados.","Una consulta cruzada se rechaza.","La falta de señal o el estado desconocido no se muestra como conectado."]},
+        {id:"RA-03",title:"Administrar mis vehículos",module:"vehicles",trace:"CU-10, RF-24, RF-25",points:3,owner:"Ismael — frontend/aceptación (propuesto)",tags:"vehicles",story:"Como persona usuaria, quiero registrar y actualizar vehículos para organizar los nodos asociados.",criteria:["Alias y tipo cumplen las reglas acordadas.","Placa, marca y modelo se validan según decisiones aprobadas.","Una placa activa duplicada se rechaza cuando aplique la regla acordada."]},
+        {id:"RA-04",title:"Configurar contactos por nodo",module:"contacts",trace:"CU-03, RF-04, RF-29, RF-32",points:5,owner:"Ismael — frontend/aceptación (propuesto)",tags:"contacts",story:"Como persona usuaria, quiero asociar mis contactos a un nodo para definir a quién se intentaría avisar.",criteria:["Solo se asignan contactos del propietario autorizado.","Una lista vacía se indica claramente.","Se distingue configuración guardada de configuración confirmada como aplicada al nodo.","No implica entrega de mensajes."]},
+        {id:"RA-05",title:"Solicitar ubicación",module:"location",trace:"CU-04, RF-05, RF-21",points:3,owner:"Juan — backend/API/datos (propuesto)",tags:"location",story:"Como persona usuaria autorizada, quiero pedir la ubicación de un nodo para consultar la respuesta disponible.",criteria:["La solicitud se registra con requestId.","Respuesta y solicitud se correlacionan.","Se deniega el acceso a un nodo ajeno.","Timeout y estados exactos deben definirse antes de implementar el contrato."]},
+        {id:"RA-06",title:"Distinguir ubicación ausente o antigua",module:"location",trace:"CU-04, CU-07, RF-06, RF-11",points:2,owner:"Ismael — frontend/aceptación (propuesto)",tags:"location",story:"Como persona usuaria, quiero reconocer una ubicación no disponible o antigua para no confundirla con la actual.",criteria:["La ausencia se comunica explícitamente.","Una coordenada antigua incluye su instante conocido y no se etiqueta como actual.","No se inventan coordenadas ni tiempos."]},
+        {id:"RA-07",title:"Revisar movimiento no autorizado",module:"events",trace:"CU-05, RF-07, RF-15, RF-18, RF-19",points:5,owner:"Iván — nodo/firmware (propuesto)",tags:"events, blocked",blocked:true,story:"Como persona usuaria, quiero revisar el evento de movimiento detectado por mi nodo.",criteria:["El criterio de detección debe acordarse antes de iniciar.","Cada evento conserva un ID estable.","Un reenvío no duplica el registro.","La vibración definida como no incidente no genera alerta.","Bloqueo didáctico: criterios/umbrales RF-07/RF-15 requieren decisión del grupo antes de pasar a Ready."]},
+        {id:"RA-08",title:"Revisar un impacto",module:"events",trace:"CU-06, RF-08, RF-18, RF-19",points:3,owner:"Iván — nodo/firmware (propuesto)",tags:"events",story:"Como persona usuaria, quiero consultar los impactos clasificados por el nodo.",criteria:["Con el criterio de detección acordado, se registra el tipo impacto con ID estable.","Un reenvío no duplica el evento.","No se inventan hora ni ubicación ausentes."]},
+        {id:"RA-09",title:"Revisar una caída",module:"events",trace:"CU-06, RF-09, RF-18, RF-19",points:3,owner:"Iván — nodo/firmware (propuesto)",tags:"events",story:"Como persona usuaria, quiero consultar las caídas clasificadas por el nodo.",criteria:["Con el criterio de detección acordado, se registra el tipo caída con ID estable.","Un reenvío no duplica el evento.","No se inventan hora ni ubicación ausentes."]},
+        {id:"RA-10",title:"Consultar historial de eventos",module:"events",trace:"CU-08, RF-13, RF-22",points:3,owner:"Juan — backend/API/datos (propuesto)",tags:"events",story:"Como persona usuaria, quiero revisar los eventos de mis nodos junto con el contexto conocido.",criteria:["Solo aparecen eventos autorizados.","Hora de ocurrencia y recepción se distinguen.","Se conserva el vehículo asociado cuando ocurrió el evento, si ese dato existe."]},
+        {id:"RA-11",title:"Consultar resultados conocidos de avisos",module:"notifications",trace:"CU-07, RF-10, RF-12",points:3,owner:"Coordinador/a — integración/documentación (propuesto)",tags:"notifications",story:"Como persona usuaria, quiero ver qué intentos de aviso constan para entender el resultado conocido.",criteria:["Se muestra canal y resultado conocido.","Intentado no equivale a entregado.","El SMS simulado por Wi-Fi, si se usa como prueba, se identifica como simulación.","No se afirma operación del proveedor ni entrega garantizada."]},
+        {id:"RA-12",title:"Reasignar un nodo con confirmación",module:"nodes",trace:"CU-10, RF-17",points:5,owner:"Coordinador/a — integración con backend/nodo (propuesto)",tags:"nodes",story:"Como persona usuaria, quiero cambiar el vehículo asociado a un nodo sin alterar su historial.",criteria:["La asignación anterior sigue vigente hasta el ACK de la revisión exacta.","Sin ACK no se confirma el cambio.","Un evento tardío conserva su atribución histórica.","Requiere integración entre backend y nodo."]},
+        {id:"RA-13",title:"Eliminar mis registros",module:"lifecycle",trace:"CU-11, RF-27, RF-33",points:3,owner:"Juan — backend/API/datos (propuesto)",tags:"lifecycle",story:"Como persona usuaria, quiero eliminar mis eventos o solicitudes para controlar mi historial.",criteria:["Se verifica propiedad.","Al borrar un evento se borran sus intentos relacionados.","Se conserva la marca mínima anti-reenvío requerida.","Las solicitudes se conservan hasta que el usuario las elimine."]}
+      ];
+      const fullDescription = (s) => `${s.story}\n\nTrazabilidad: ${s.module} · ${s.trace}\n\nCriterios de aceptación:\n${s.criteria.map(c=>`- ${c}`).join("\n")}`;
+      const storyCard = (s) => `<article class="story ${s.blocked?"blocked":""}
+        "><div class="story-head">${line("Historia",`${s.id} — ${s.title}`)}${s.blocked?'<span class="pill">Bloqueada</span>':""}</div>
+        <div class="meta-row">${line("Módulo / etiqueta",s.module)}${line("Estimación",`${s.points} puntos`)}</div>
+        <div class="meta-row">${line("Etiquetas Taiga",s.tags)}${line("Liderazgo propuesto",s.owner)}</div>
+        ${s.blocked?line("Estado inicial", "Backlog · blocked; no mover a Ready hasta resolver criterios/umbrales") : ""}
+        <details><summary>Ver descripción y criterios copiables</summary>
+          ${block("Historia de usuario",s.story)}${line("Trazabilidad",`${s.module} · ${s.trace}`)}${block("Criterios de aceptación",s.criteria.map(c=>`- ${c}`).join("\n"))}${block("Descripción completa para pegar en Taiga",fullDescription(s))}
+        </details></article>`;
+      document.getElementById("board-columns").innerHTML = statuses.map(status => {
+        const matching = status.name === "Backlog" ? stories : [];
+        const wip = status.wip === null ? "Sin límite" : String(status.wip);
+        const content = matching.length ? matching.map(storyCard).join("") : `<div class="empty">${block("Estado inicial", "Sin historias al crear el tablero. Mueve una historia aquí únicamente cuando cumpla la política de entrada.")}</div>`;
+        return `<section class="column"><header class="column-head">${line("Nombre exacto de columna",status.name)}<div class="limit"><span>WIP máximo</span>${line("Valor para configurar",wip)}</div>${line("Regla de flujo",status.reason)}${status.closed?line("Propiedad del estado Done","Cerrado / Closed"):""}</header><div class="cards">${content}</div></section>`;
+      }).join("");
+
+      const dor = "Definition of Ready (DoR) — una historia pasa a Ready solo si: (1) expresa actor, necesidad y valor; (2) tiene ID RA-01–RA-13, módulo, trazabilidad CU/RF y criterios observables; (3) tiene estimación discutida de máximo sugerido 5 puntos; (4) identifica dependencias, riesgos, datos/permisos y responsable propuesto; (5) no tiene una decisión bloqueante pendiente. Si hay bloqueo, permanece en Backlog con etiqueta blocked, razón y siguiente acción.";
+      const dod = "Definition of Done (DoD) — todos los criterios de aceptación están verificados con evidencia; revisión de código aprobada cuando aplique; pruebas pertinentes ejecutadas y las no ejecutadas documentadas; se preservan autorización, privacidad y seguridad de datos; documentación afectada actualizada. No implica entrega garantizada de SMS/correo, ubicación siempre disponible ni integración operativa con ECU 911.";
+      const blockedPolicy = "Política de bloqueo — añadir etiqueta blocked y comentario con: impedimento concreto, decisión/ayuda necesaria, siguiente paso, quién facilita la resolución y fecha de revisión. Un bloqueo en columna activa sigue contando contra el WIP. No ocultar la historia ni moverla a Done para eludir el límite.";
+      const pullPolicy = "Política pull — iniciar una historia de Ready solo si hay cupo en In Progress. Antes de iniciar trabajo nuevo, ayudar a terminar o desbloquear trabajo existente. Toda excepción al WIP debe registrar motivo y acción para volver al límite.";
+      document.getElementById("policy-cards").innerHTML = [
+        ["Definition of Ready (DoR)",dor], ["Definition of Done (DoD)",dod], ["Bloqueos y colaboración",blockedPolicy], ["Flujo pull y excepciones WIP",pullPolicy]
+      ].map(([title,value])=>`<article class="policy-card"><h3>${esc(title)}</h3>${block("Texto de política para copiar",value)}</article>`).join("");
+
+      const roles = [
+        {name:"Integrante coordinador/a (nombre académico pendiente)",role:"Facilitación del flujo Kanban, integración entre módulos, políticas/documentación y seguimiento de bloqueos.",scope:"Propuesta por validar con el grupo; no reemplaza la decisión técnica ni la responsabilidad colectiva."},
+        {name:"Iván",role:"Nodo/firmware y frontera de comunicación nodo↔MQTT cuando se definan interfaces y hardware.",scope:"Propuesto. No asumir hardware celular seleccionado, SMS operativo ni broker implementado."},
+        {name:"Juan",role:"Backend, API y datos alineados con NestJS, PostgreSQL y Prisma.",scope:"Propuesto. Scaffold/esquema inicial no equivalen a API de negocio terminada."},
+        {name:"Ismael",role:"Frontend y apoyo a integración de criterios de aceptación y QA, alineado con Next.js.",scope:"Propuesto; no implica experiencia o disponibilidad confirmada."}
+      ];
+      document.getElementById("role-cards").innerHTML = roles.map(r=>`<article class="role-card"><h3>${esc(r.name)}</h3>${line("Rol propuesto",r.role)}${line("Alcance / cautela",r.scope)}</article>`).join("");
+      const assignment = "Las responsabilidades y los liderazgos de las historias son propuestas funcionales, no asignaciones confirmadas. Añade primero a los integrantes autorizados del grupo al proyecto; después asígnales historias en Taiga. No pedir credenciales de compañeros ni crear cuentas por ellos. Confirmar nombre académico, disponibilidad y responsable real antes de presentar.";
+      document.getElementById("assignment-note").innerHTML = `<strong>Asignaciones: pendientes de validar</strong>${block("Nota para copiar",assignment)}`;
+
+      document.getElementById("metrics").innerHTML = [
+        ["WIP del escenario", "6 historias (Ready 2 + In Progress 2 + Code Review 1 + Testing QA 1); máximo de diseño, no promedio observado."],
+        ["Throughput supuesto", "4 historias por semana; cifra de simulación de Semana 7, no medición histórica del equipo."],
+        ["Lead Time proyectado", "6 ÷ 4 = 1,5 semanas = 10,5 días calendario, desde Ready hasta Done; escenario didáctico, no compromiso."]
+      ].map(([title,value])=>`<article class="panel"><h3>${esc(title)}</h3>${block("Dato para copiar",value)}</article>`).join("");
+      document.getElementById("footer-note").innerHTML = `${block("Nota de estado", "Este HTML es una plantilla de carga manual, no prueba que el proyecto Taiga ya exista. Después de configurarlo, verifica el acceso público, la vista de seis columnas y los límites; copia en tu entrega únicamente la URL real comprobada.")}`;
+
+      let toastTimer;
+      const toast = document.getElementById("toast");
+      async function copyText(text) {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+          return;
+        }
+        const textarea = document.createElement("textarea");
+        textarea.value = text;
+        textarea.setAttribute("readonly", "");
+        textarea.style.position = "fixed";
+        textarea.style.opacity = "0";
+        document.body.appendChild(textarea);
+        textarea.select();
+        const success = document.execCommand("copy");
+        textarea.remove();
+        if (!success) throw new Error("El navegador no permitió copiar. Selecciona el texto manualmente.");
+      }
+      document.addEventListener("click", async (event) => {
+        const button = event.target.closest("button[data-copy]");
+        if (!button) return;
+        try {
+          await copyText(button.dataset.copy);
+          toast.textContent = "Copiado al portapapeles";
+          button.textContent = "Copiado ✓";
+          clearTimeout(toastTimer);
+          toast.classList.add("show");
+          toastTimer = setTimeout(() => { toast.classList.remove("show"); button.textContent = "Copiar"; }, 1500);
+        } catch (error) {
+          toast.textContent = error.message;
+          toast.classList.add("show");
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(() => toast.classList.remove("show"), 2600);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
